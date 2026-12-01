@@ -124,3 +124,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
   - Hub: https://hub-change-makers.pages.dev
   - Vault: https://vault-change-makers.pages.dev
 - Note: hub.change-makers.pages.dev / vault.change-makers.pages.dev are reserved by Cloudflare and unavailable.
+
+### 2026-12-02 — Stitch UX/UI audit + portal improvements
+- Created Stitch project, generated portal/hub/vault screens via Stitch MCP.
+- Applied Stitch design improvements to portal: category filter chips (สิ่งแวดล้อม, สิทธิมนุษยชน, การศึกษา, สุขภาพ), richer campaign cards (applicant count with icon, status badges), news cards with time-ago labels and horizontal layout.
+- Stitch suggestions pending: campaign detail page, auth modal/screen, horizontal carousel.
+- Regression 9 passed. Deployed to production.
