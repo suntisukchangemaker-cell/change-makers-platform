@@ -4,7 +4,7 @@ import { defineNuxtConfig } from 'nuxt/config'
 export default defineNuxtConfig({
   // Nuxt layer
   extends: [],
-  modules: ['@nuxtjs/supabase'],
+  modules: ['@nuxtjs/supabase', '@nuxtjs/tailwindcss'],
   css: ['~/assets/css/tokens.css'],
   app: {
     head: {
@@ -24,7 +24,7 @@ export default defineNuxtConfig({
     redirectOptions: {
       login: '/login',
       callback: '/auth/confirm',
-      exclude: ['/', '/auth/*'],
+      exclude: ['/', '/login', '/signup', '/signup/*', '/auth/*'],
     },
   },
   runtimeConfig: {

@@ -82,9 +82,9 @@ Last updated: 2026-12-01
 - [x] wrangler.jsonc for each app (nodejs_compat, pages_build_output_dir: dist)
 - [x] Deploy script: scripts/deploy_production.sh
 - [x] Deployed to production:
-  - portal: https://ace5527d.change-makers-portal.pages.dev
-  - hub: https://375d5970.change-makers-hub.pages.dev
-  - vault: https://087b0660.change-makers-vault.pages.dev
+  - portal: https://b0a20856.change-makers-portal.pages.dev
+  - hub: https://c043bed9.change-makers-hub.pages.dev
+  - vault: https://1a40ab1c.change-makers-vault.pages.dev
 - [x] Deploy script reads token from ~/.config/cloudflare/pages.env (no manual export needed)
 - [ ] Set secrets (SUPABASE_SERVICE_ROLE_KEY, NUXT_TURNSTILE_SECRET_KEY) via wrangler
 - [x] Cloudflare Access removed (All Workers app deleted)

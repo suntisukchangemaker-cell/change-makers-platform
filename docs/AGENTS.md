@@ -52,3 +52,10 @@ missing, not setup broken. Then implement; rerun. If cannot run due to env,
 keep test code, record blocker, do not silently treat as verified.
 
 See `docs/TEST_WORKFLOW.md`. Do not run regression reset without permission.
+
+## Regression Verification (mandatory)
+
+After any code change, run `./scripts/regression_local.sh` (from repo root).
+If it fails, fix the underlying issue and re-run until it passes completely
+(all lint, typecheck, build, E2E tests green). Do not declare a task done or
+deploy while regression is red. Record the result in docs/PROGRESS.md / docs/LOG.md.

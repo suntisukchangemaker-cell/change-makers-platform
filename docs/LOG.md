@@ -71,3 +71,48 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Deleted Zero Trust Access app "All Workers" (id e6acb52e...) that gated all Workers.
 - Created temp token with Access: Apps and Policies Write, deleted app, cleaned up tokens.
 - All 3 production sites now return 200 (publicly accessible).
+
+### 2026-12-01 — Auth menu (signin/signup with email/Google/LINE)
+- Created packages/shared/components/AuthMenu.vue (dropdowns for Sign In/Sign Up: Email, Google, LINE).
+- Added default layouts in portal/hub/vault using AuthMenu.
+- Build + typecheck + regression: PASS.
+
+### 2026-12-01 — Fix: layouts not applied (app.vue missing NuxtLayout)
+- Root cause: app.vue only had <NuxtPage /> without <NuxtLayout />, so layouts/default.vue (AuthMenu) was not rendered.
+- Fixed app.vue in portal/hub/vault to wrap NuxtPage in NuxtLayout.
+- Deployed; verified header with Sign In/Sign Up dropdowns now renders.
+
+### 2026-12-01 — E2E auth tests
+- Created apps/portal/tests/e2e/auth.spec.ts (9 tests: menu, dropdowns, login/signup pages, signin valid/invalid, signout, password validation).
+- Fixed login/signup forms: added id/for attributes for accessibility and Playwright getByLabel.
+- Fixed Supabase redirectOptions.exclude to include /signup and /signup/* (was redirecting to /login).
+- All 10 E2E tests pass (smoke + 9 auth).
+
+### 2026-12-01 — Modern Web Guidance audit + improvements
+- Ran legacy-scan on apps/: 2 findings (autofill-sign-in-form, autofill-sign-up-form).
+- Retrieved forms, validate-input-after-interaction, autofill guides.
+- Applied to login.vue & signup.vue: autocomplete (username/current-password/new-password), spellcheck/autocorrect/autocapitalize, name attributes, required, enterkeyhint, show-password toggle with aria-pressed, :user-invalid/:user-valid CSS, aria-describedby, role=alert on errors.
+- AuthMenu buttons: type="button", Escape to close dropdowns.
+- regression_local.sh: removed 2>/dev/null on E2E step so failures surface.
+- Regression: 10 passed. Deployed to production.
+
+### 2026-12-01 — Redesign to match change-make.ai.studio example
+- Redesigned portal: hero section, campaign cards (free/paid), news articles, dark mode.
+- Redesigned hub/vault: login-gated centered messages.
+- AuthMenu: CivicHub logo, dark mode toggle (สลับโหมดสี), login dropdown (Email/Google/LINE).
+- Added useDarkMode composable (class-based, localStorage + system preference).
+- Added tailwindcss to root devDeps (v3.4.19) to fix PostCSS resolution (was picking up global v4).
+- Updated tests to match new Thai UI; regression 9 passed; deployed.
+
+### 2026-12-01 — Material Design 3 redesign (all topics)
+- Rewrote tokens.css with M3 color roles (primary/secondary/tertiary/error/surface/outline), shape scale, typography, motion tokens; light + dark (.dark).
+- M3 components: md3-btn-filled/outlined/text, md3-card-filled/elevated/outlined, md3-field, md3-chip, md3-top-app-bar, md3-snackbar/dialog/progress, state layers, 48dp touch targets.
+- Accessibility: focus-visible rings, reduced-motion, aria attributes, role=alert.
+- Applied M3 to AuthMenu, portal, hub, vault, login, signup.
+- Regression 9 passed. Deployed to production.
+
+### 2026-12-01 — Rollback M3, restore Tailwind design (change-make.ai.studio style)
+- Reverted tokens.css, AuthMenu, portal/hub/vault, login/signup to Tailwind-based design.
+- Kept auth improvements (autocomplete, show-password, aria, id/for).
+- Kept useDarkMode composable (dark mode toggle still works).
+- Regression 9 passed. Deployed to production.

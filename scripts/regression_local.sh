@@ -64,7 +64,7 @@ pnpm build
 echo "--- E2E (local) ---"
 if command -v npx >/dev/null 2>&1; then
   npx playwright install chromium 2>/dev/null || true
-  pnpm test:e2e:local 2>/dev/null || echo "E2E not configured yet, skipping"
+  pnpm test:e2e:local
 fi
 
 echo "=== regression_local: DONE (app=$APP) ==="
