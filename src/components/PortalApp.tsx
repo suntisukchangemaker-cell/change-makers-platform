@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
+  CalendarPlus,
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   FileText,
   MapPin,
   QrCode,
@@ -18,10 +20,23 @@ import {
   mapCampaignFromRow,
   mapRegistrationFromRow,
 } from '../lib/dbMappers';
+import {
+  createCalendarEvent,
+  listCalendars,
+  parseCampaignDateRange,
+  type CalendarListEntry,
+} from '../lib/googleCalendar';
+import {
+  connectGoogleWorkspace,
+  getWorkspaceAccessToken,
+  initWorkspaceAuth,
+} from '../lib/googleWorkspace';
 import { compressSlipToDataUrl } from '../lib/imageUtils';
 import { HERO_CIVIC_IMG, STARTER_ARTICLES, STARTER_CAMPAIGNS } from '../lib/seedData';
 import { getAccessToken, getSupabaseClient } from '../lib/supabase';
 import type { Article, Campaign, CampaignRegistration, UserPublic } from '../types';
+import { CalendarWorkspace } from './CalendarWorkspace';
+import { GoogleWorkspaceSignInButton } from './GoogleWorkspaceSignInButton';
 
 interface PortalAppProps {
   currentUser: UserPublic | null;
@@ -43,9 +58,29 @@ export const PortalApp: React.FC<PortalAppProps> = ({
   const [myRegistrations, setMyRegistrations] = useState<Record<string, CampaignRegistration>>({});
   const [loading, setLoading] = useState(true);
 
-  const [activeFilter, setActiveFilter] = useState<'all' | 'campaigns' | 'news' | 'mine'>('all');
+  const [activeFilter, setActiveFilter] = useState<
+    'all' | 'campaigns' | 'news' | 'calendar' | 'mine'
+  >('all');
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [checkoutCampaign, setCheckoutCampaign] = useState<Campaign | null>(null);
+
+  // Google Calendar quick-add modal state
+  const [workspaceConnected, setWorkspaceConnected] = useState(() =>
+    Boolean(getWorkspaceAccessToken())
+  );
+  const [workspaceConnecting, setWorkspaceConnecting] = useState(false);
+  const [portalCalendars, setPortalCalendars] = useState<CalendarListEntry[]>([]);
+  const [pendingCalendarCampaign, setPendingCalendarCampaign] = useState<Campaign | null>(null);
+  const [calTargetId, setCalTargetId] = useState('primary');
+  const [calDraftTitle, setCalDraftTitle] = useState('');
+  const [calDraftStart, setCalDraftStart] = useState('');
+  const [calDraftEnd, setCalDraftEnd] = useState('');
+  const [calDraftLocation, setCalDraftLocation] = useState('');
+  const [calDraftNotes, setCalDraftNotes] = useState('');
+  const [calSaving, setCalSaving] = useState(false);
+  const [calError, setCalError] = useState('');
+  const [calSuccessLink, setCalSuccessLink] = useState<string | null>(null);
+  const [calSuccessMsg, setCalSuccessMsg] = useState('');
 
   // Registration & Payment Checkout state
   const [fullName, setFullName] = useState('');
@@ -67,6 +102,14 @@ export const PortalApp: React.FC<PortalAppProps> = ({
   const [countdownSec, setCountdownSec] = useState(0);
   const [webhookBusy, setWebhookBusy] = useState(false);
   const [slipBusy, setSlipBusy] = useState(false);
+
+  useEffect(() => {
+    const unsub = initWorkspaceAuth(
+      () => setWorkspaceConnected(true),
+      () => setWorkspaceConnected(Boolean(getWorkspaceAccessToken()))
+    );
+    return () => unsub();
+  }, []);
 
   useEffect(() => {
     if (currentUser) {
@@ -268,6 +311,94 @@ export const PortalApp: React.FC<PortalAppProps> = ({
   const secondaryArticles = useMemo(() => {
     return articles.slice(1);
   }, [articles]);
+
+  const loadPortalCalendars = useCallback(async () => {
+    if (!getWorkspaceAccessToken()) return;
+    try {
+      const list = await listCalendars();
+      const writable = list.filter(
+        (c) => !c.accessRole || c.accessRole === 'owner' || c.accessRole === 'writer'
+      );
+      setPortalCalendars(writable);
+      const primary = writable.find((c) => c.primary)?.id || writable[0]?.id || 'primary';
+      setCalTargetId(primary);
+    } catch {
+      // Fall back to 'primary'
+    }
+  }, []);
+
+  const openAddCampaignToCalendar = async (camp: Campaign) => {
+    const parsed = parseCampaignDateRange(camp.eventDate);
+    setPendingCalendarCampaign(camp);
+    setCalDraftTitle(camp.title);
+    setCalDraftStart(parsed.startDateTimeLocal);
+    setCalDraftEnd(parsed.endDateTimeLocal);
+    setCalDraftLocation(camp.location || '');
+    setCalDraftNotes(
+      `${camp.summary}${camp.eventDate ? `\nกำหนดการ: ${camp.eventDate}` : ''}`
+    );
+    setCalError('');
+    setCalSuccessMsg('');
+    setCalSuccessLink(null);
+    if (getWorkspaceAccessToken()) {
+      setWorkspaceConnected(true);
+      await loadPortalCalendars();
+    }
+  };
+
+  const handleConnectCalendarInModal = async () => {
+    setWorkspaceConnecting(true);
+    setCalError('');
+    try {
+      await connectGoogleWorkspace();
+      setWorkspaceConnected(true);
+      await loadPortalCalendars();
+    } catch (err) {
+      setCalError(err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อ Google Calendar ได้');
+    } finally {
+      setWorkspaceConnecting(false);
+    }
+  };
+
+  const handleConfirmAddCampaignToCalendar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!calDraftTitle.trim() || !calDraftStart || !calDraftEnd) return;
+    setCalSaving(true);
+    setCalError('');
+    setCalSuccessMsg('');
+    setCalSuccessLink(null);
+    try {
+      const created = await createCalendarEvent(calTargetId, {
+        summary: calDraftTitle.trim(),
+        location: calDraftLocation.trim(),
+        description: calDraftNotes.trim(),
+        allDay: false,
+        startDateTimeLocal: calDraftStart,
+        endDateTimeLocal: calDraftEnd,
+      });
+      setCalSuccessMsg('เพิ่มกิจกรรมลงใน Google Calendar ของคุณเรียบร้อยแล้ว');
+      if (created.htmlLink) {
+        try {
+          const parsedUrl = new URL(created.htmlLink);
+          if (parsedUrl.protocol === 'https:') {
+            setCalSuccessLink(created.htmlLink);
+          }
+        } catch {
+          // Ignore malformed URL
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'บันทึกกิจกรรมลงปฏิทินไม่สำเร็จ';
+      if (msg === 'SESSION_EXPIRED') {
+        setWorkspaceConnected(false);
+        setCalError('เซสชัน Google Calendar หมดอายุ กรุณาเชื่อมต่อใหม่อีกครั้ง');
+      } else {
+        setCalError(msg);
+      }
+    } finally {
+      setCalSaving(false);
+    }
+  };
 
   const openCheckout = async (campaign: Campaign) => {
     setCheckoutError('');
@@ -586,6 +717,7 @@ export const PortalApp: React.FC<PortalAppProps> = ({
             { id: 'all', label: 'ทั้งหมด' },
             { id: 'campaigns', label: 'กิจกรรมเปิดรับสมัคร' },
             { id: 'news', label: 'ข่าวและสรุปผลโครงการ' },
+            { id: 'calendar', label: 'ปฏิทิน Google Calendar' },
             { id: 'mine', label: `กิจกรรมของฉัน (${registeredCampaigns.length})` },
           ].map((tab) => (
             <button
@@ -602,16 +734,6 @@ export const PortalApp: React.FC<PortalAppProps> = ({
             </button>
           ))}
         </div>
-
-        {!currentUser && (
-          <button
-            type="button"
-            onClick={onRequireAuth}
-            className="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-blue-600 hover:underline whitespace-nowrap"
-          >
-            เข้าสู่ระบบด้วย Email / Google / LINE เพื่อสมัครกิจกรรม
-          </button>
-        )}
       </div>
 
       {loading ? (
@@ -624,6 +746,11 @@ export const PortalApp: React.FC<PortalAppProps> = ({
           ))}
         </div>
       ) : null}
+
+      {/* Google Calendar Workspace Section */}
+      {activeFilter === 'calendar' && (
+        <CalendarWorkspace mode="portal" campaigns={campaigns} />
+      )}
 
       {/* My Registered Activities Section */}
       {activeFilter === 'mine' && (
@@ -810,7 +937,7 @@ export const PortalApp: React.FC<PortalAppProps> = ({
                       </div>
                     </div>
 
-                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 flex items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
+                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 dark:border-slate-800">
                       {reg ? (
                         <span className="text-xs font-medium text-teal-700 dark:text-teal-400">
                           {renderRegStatusText(reg)}
@@ -821,20 +948,31 @@ export const PortalApp: React.FC<PortalAppProps> = ({
                         </span>
                       )}
 
-                      <button
-                        type="button"
-                        disabled={!reg && isFull}
-                        onClick={() => void openCheckout(camp)}
-                        className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
-                          reg
-                            ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90'
-                            : isFull
-                            ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                            : 'bg-blue-600 text-white hover:bg-blue-700'
-                        }`}
-                      >
-                        {reg ? 'ดูสถานะ / แนบสลิป' : 'สมัครเข้าร่วมกิจกรรม'}
-                      </button>
+                      <div className="flex items-center gap-2 ml-auto">
+                        <button
+                          type="button"
+                          onClick={() => void openAddCampaignToCalendar(camp)}
+                          title="เพิ่มกิจกรรมนี้ลง Google Calendar"
+                          className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap"
+                        >
+                          <CalendarPlus className="w-3.5 h-3.5 text-blue-600" />
+                          เพิ่มลงปฏิทิน
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!reg && isFull}
+                          onClick={() => void openCheckout(camp)}
+                          className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                            reg
+                              ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90'
+                              : isFull
+                              ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                              : 'bg-blue-600 text-white hover:bg-blue-700'
+                          }`}
+                        >
+                          {reg ? 'ดูสถานะ / แนบสลิป' : 'สมัครเข้าร่วมกิจกรรม'}
+                        </button>
+                      </div>
                     </div>
                   </article>
                 );
@@ -1065,19 +1203,29 @@ export const PortalApp: React.FC<PortalAppProps> = ({
                 )}
 
                 {currentCheckoutReg.status === 'confirmed' && (
-                  <div className="p-4 rounded-xl border border-teal-200 dark:border-teal-900 bg-teal-50/70 dark:bg-teal-950/30 flex items-center gap-3">
-                    <CheckCircle2 className="w-6 h-6 text-teal-600 shrink-0" />
-                    <div className="text-xs space-y-0.5">
-                      <p className="font-semibold text-teal-900 dark:text-teal-200">
-                        ยืนยันสิทธิ์เข้าร่วมกิจกรรมเรียบร้อยแล้ว
-                      </p>
-                      <p className="text-teal-700 dark:text-teal-300">
-                        รหัสผู้เข้าร่วม:{' '}
-                        <span className="font-mono">
-                          {currentCheckoutReg.uid.slice(0, 8).toUpperCase()}
-                        </span>
-                      </p>
+                  <div className="p-4 rounded-xl border border-teal-200 dark:border-teal-900 bg-teal-50/70 dark:bg-teal-950/30 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle2 className="w-6 h-6 text-teal-600 shrink-0" />
+                      <div className="text-xs space-y-0.5">
+                        <p className="font-semibold text-teal-900 dark:text-teal-200">
+                          ยืนยันสิทธิ์เข้าร่วมกิจกรรมเรียบร้อยแล้ว
+                        </p>
+                        <p className="text-teal-700 dark:text-teal-300">
+                          รหัสผู้เข้าร่วม:{' '}
+                          <span className="font-mono">
+                            {currentCheckoutReg.uid.slice(0, 8).toUpperCase()}
+                          </span>
+                        </p>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => void openAddCampaignToCalendar(checkoutCampaign)}
+                      className="w-full min-h-[40px] px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-teal-300 dark:border-teal-800 text-xs font-medium text-teal-800 dark:text-teal-200 hover:bg-teal-50 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-1.5"
+                    >
+                      <CalendarPlus className="w-4 h-4 text-blue-600" />
+                      เพิ่มกิจกรรมนี้ลง Google Calendar ของฉัน
+                    </button>
                   </div>
                 )}
 
@@ -1268,6 +1416,179 @@ export const PortalApp: React.FC<PortalAppProps> = ({
               <p className="text-xs text-teal-700 bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-900 rounded-lg p-2.5">
                 {checkoutSuccess}
               </p>
+            )}
+          </div>
+        </div>
+      )}
+      {/* Add Campaign to Google Calendar Preview & Confirmation Modal */}
+      {pendingCalendarCampaign && (
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+          <div className="w-full sm:max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <CalendarPlus className="w-5 h-5 text-blue-600 shrink-0" />
+                <div>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                    เพิ่มกิจกรรมลง Google Calendar
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    ตรวจสอบวันเวลาและรายละเอียดก่อนบันทึกลงปฏิทินของคุณ
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingCalendarCampaign(null)}
+                aria-label="ปิดหน้าต่างเพิ่มลงปฏิทิน"
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {!workspaceConnected ? (
+              <div className="p-5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center space-y-4">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  เชื่อมต่อบัญชี Google เพื่อเพิ่มกิจกรรม{' '}
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    "{pendingCalendarCampaign.title}"
+                  </span>{' '}
+                  ลงใน Google Calendar ของคุณได้โดยตรง
+                </p>
+                <div className="flex justify-center">
+                  <GoogleWorkspaceSignInButton
+                    busy={workspaceConnecting}
+                    onClick={() => void handleConnectCalendarInModal()}
+                  />
+                </div>
+                {calError && <p className="text-xs text-red-600">{calError}</p>}
+              </div>
+            ) : (
+              <form onSubmit={handleConfirmAddCampaignToCalendar} className="space-y-3.5">
+                {portalCalendars.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      บันทึกไปยังปฏิทิน
+                    </label>
+                    <select
+                      value={calTargetId}
+                      onChange={(e) => setCalTargetId(e.target.value)}
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    >
+                      {portalCalendars.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.summary}
+                          {c.primary ? ' (หลัก)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    ชื่อนัดหมาย
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={calDraftTitle}
+                    onChange={(e) => setCalDraftTitle(e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      เวลาเริ่ม (เวลาไทย)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={calDraftStart}
+                      onChange={(e) => setCalDraftStart(e.target.value)}
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      เวลาสิ้นสุด (เวลาไทย)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={calDraftEnd}
+                      onChange={(e) => setCalDraftEnd(e.target.value)}
+                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    สถานที่จัดกิจกรรม
+                  </label>
+                  <input
+                    type="text"
+                    value={calDraftLocation}
+                    onChange={(e) => setCalDraftLocation(e.target.value)}
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    รายละเอียด
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={calDraftNotes}
+                    onChange={(e) => setCalDraftNotes(e.target.value)}
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                  />
+                </div>
+
+                {calError && (
+                  <p className="text-xs text-red-600 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg p-2.5">
+                    {calError}
+                  </p>
+                )}
+
+                {calSuccessMsg && (
+                  <div className="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 text-xs text-teal-800 dark:text-teal-200 flex items-center justify-between gap-2">
+                    <span>{calSuccessMsg}</span>
+                    {calSuccessLink && (
+                      <a
+                        href={calSuccessLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-teal-300 font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        เปิดดู
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setPendingCalendarCampaign(null)}
+                    className="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium"
+                  >
+                    ปิด
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={calSaving}
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 disabled:opacity-60"
+                  >
+                    {calSaving ? 'กำลังบันทึก...' : 'ยืนยันเพิ่มลง Google Calendar'}
+                  </button>
+                </div>
+              </form>
             )}
           </div>
         </div>

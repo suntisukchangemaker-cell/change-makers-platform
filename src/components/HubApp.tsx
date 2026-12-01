@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Calendar,
   CheckCircle2,
   ClipboardList,
   Database,
   Download,
   FilePlus2,
+  HardDrive,
   Kanban,
   List,
   Megaphone,
@@ -30,10 +32,14 @@ import {
   mapThreadFromRow,
 } from '../lib/dbMappers';
 import { compressSlipToDataUrl } from '../lib/imageUtils';
+import { CalendarWorkspace } from './CalendarWorkspace';
+import { DriveWorkspace } from './DriveWorkspace';
 import {
   CLIMATE_RECAP_IMG,
   DIGITAL_RIGHTS_IMG,
   HERO_CIVIC_IMG,
+  STARTER_CAMPAIGNS,
+  STARTER_TASKS,
   URBAN_FOREST_IMG,
 } from '../lib/seedData';
 import { getSupabaseClient } from '../lib/supabase';
@@ -58,7 +64,7 @@ interface HubAppProps {
   onRequireAuth: () => void;
 }
 
-type HubTab = 'tasks' | 'threads' | 'cms' | 'registrations' | 'roles';
+type HubTab = 'tasks' | 'threads' | 'cms' | 'registrations' | 'drive' | 'calendar' | 'roles';
 
 export const HubApp: React.FC<HubAppProps> = ({
   currentUser,
@@ -71,6 +77,7 @@ export const HubApp: React.FC<HubAppProps> = ({
   const isAdmin = userRole === 'admin';
 
   const [activeTab, setActiveTab] = useState<HubTab>('tasks');
+  const [guestWorkspaceTab, setGuestWorkspaceTab] = useState<'drive' | 'calendar'>('drive');
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [tasks, setTasks] = useState<ProjectTask[]>([]);
@@ -393,41 +400,118 @@ export const HubApp: React.FC<HubAppProps> = ({
 
   if (!supabaseConfigured) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3">
-          <div className="flex items-center gap-2 text-amber-600 font-semibold">
-            <Database className="w-5 h-5" />
-            <h2>ยังไม่ได้เชื่อมต่อโปรเจกต์ Supabase</h2>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2">
+          <div className="flex items-center gap-2 text-amber-600 font-semibold text-sm">
+            <Database className="w-4 h-4" />
+            <span>
+              บอร์ดงานและ Back Office รอการเชื่อมต่อ Supabase — แต่คุณสามารถใช้งาน Google Drive และ Google Calendar ได้ทันทีด้านล่าง
+            </span>
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            ระบบ Hub ทีมงานและ Back Office (Web 2) ใช้ฐานข้อมูล Supabase PostgreSQL กรุณารันสคริปต์{' '}
-            <code className="font-mono">/supabase/schema.sql</code> ในโปรเจกต์ Supabase ของคุณ แล้วเพิ่มค่า{' '}
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            รันสคริปต์ <code className="font-mono">/supabase/schema.sql</code> และเพิ่ม{' '}
             <code className="font-mono">SUPABASE_URL</code>,{' '}
-            <code className="font-mono">SUPABASE_ANON_KEY</code> และ{' '}
-            <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> ใน Environment Secrets
+            <code className="font-mono">SUPABASE_ANON_KEY</code>,{' '}
+            <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> เพื่อเปิดใช้งานระบบจัดการโครงการเต็มรูปแบบ
           </p>
         </div>
+
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl w-fit">
+          <button
+            type="button"
+            onClick={() => setGuestWorkspaceTab('drive')}
+            className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+              guestWorkspaceTab === 'drive'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            <HardDrive className="w-3.5 h-3.5" />
+            Google Drive
+          </button>
+          <button
+            type="button"
+            onClick={() => setGuestWorkspaceTab('calendar')}
+            className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+              guestWorkspaceTab === 'calendar'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            Google Calendar
+          </button>
+        </div>
+
+        {guestWorkspaceTab === 'drive' ? (
+          <DriveWorkspace />
+        ) : (
+          <CalendarWorkspace
+            mode="hub"
+            campaigns={STARTER_CAMPAIGNS}
+            tasks={STARTER_TASKS}
+          />
+        )}
       </div>
     );
   }
 
   if (!currentUser) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <Shield className="w-10 h-10 text-blue-600 mx-auto" />
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
-          พื้นที่ทำงานทีมนักกิจกรรมและ Back Office (Web 2)
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          กรุณาเข้าสู่ระบบด้วยบัญชีกลางของคุณเพื่อจัดการโครงการ กระทู้พูดคุย และตรวจรับผู้สมัครจาก Web 1
-        </p>
-        <button
-          type="button"
-          onClick={onRequireAuth}
-          className="min-h-[44px] px-6 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
-        >
-          เข้าสู่ระบบ
-        </button>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+        <div className="max-w-3xl mx-auto text-center space-y-4">
+          <Shield className="w-10 h-10 text-blue-600 mx-auto" />
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+            พื้นที่ทำงานทีมนักกิจกรรมและ Back Office (Web 2)
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            กรุณาเข้าสู่ระบบด้วยบัญชีกลางของคุณเพื่อจัดการโครงการ กระทู้พูดคุย และตรวจรับผู้สมัครจาก Web 1
+          </p>
+          <button
+            type="button"
+            onClick={onRequireAuth}
+            className="min-h-[44px] px-6 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+          >
+            เข้าสู่ระบบ
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl w-fit mx-auto">
+          <button
+            type="button"
+            onClick={() => setGuestWorkspaceTab('drive')}
+            className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+              guestWorkspaceTab === 'drive'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            <HardDrive className="w-3.5 h-3.5" />
+            Google Drive
+          </button>
+          <button
+            type="button"
+            onClick={() => setGuestWorkspaceTab('calendar')}
+            className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+              guestWorkspaceTab === 'calendar'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            Google Calendar
+          </button>
+        </div>
+
+        {guestWorkspaceTab === 'drive' ? (
+          <DriveWorkspace />
+        ) : (
+          <CalendarWorkspace
+            mode="hub"
+            campaigns={STARTER_CAMPAIGNS}
+            tasks={STARTER_TASKS}
+          />
+        )}
       </div>
     );
   }
@@ -843,6 +927,8 @@ export const HubApp: React.FC<HubAppProps> = ({
             { id: 'threads', label: 'กระดานพูดคุย', icon: MessageSquare },
             { id: 'cms', label: 'เผยแพร่ขึ้น Web 1', icon: Megaphone },
             { id: 'registrations', label: 'ผู้สมัครและตรวจสลิป', icon: ClipboardList },
+            { id: 'drive', label: 'Google Drive', icon: HardDrive },
+            { id: 'calendar', label: 'Google Calendar', icon: Calendar },
             ...(isAdmin ? [{ id: 'roles', label: 'สิทธิ์ผู้ใช้กลาง', icon: Users }] : []),
           ].map((tab) => {
             const Icon = tab.icon;
@@ -1804,7 +1890,15 @@ export const HubApp: React.FC<HubAppProps> = ({
         </section>
       )}
 
-      {/* TAB 5: UNIFIED ORG ROLES (ADMIN) */}
+      {/* TAB 5: GOOGLE DRIVE WORKSPACE */}
+      {activeTab === 'drive' && <DriveWorkspace />}
+
+      {/* TAB 6: GOOGLE CALENDAR WORKSPACE */}
+      {activeTab === 'calendar' && (
+        <CalendarWorkspace mode="hub" campaigns={campaigns} tasks={tasks} />
+      )}
+
+      {/* TAB 7: UNIFIED ORG ROLES (ADMIN) */}
       {activeTab === 'roles' && isAdmin && (
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto">
           <div className="p-5 border-b border-slate-200 dark:border-slate-800">
