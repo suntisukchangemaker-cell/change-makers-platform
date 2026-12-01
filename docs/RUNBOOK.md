@@ -9,7 +9,7 @@
 ## Verify jcode health
 
 ```bash
-export CLOUDFLARE_API_TOKEN=<REDACTED>
+export CLOUDFLARE_API_TOKEN=<your-cloudflare-workers-ai-token>
 jcode run "Reply with exactly: READY"
 ```
 
