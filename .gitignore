@@ -6,3 +6,25 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Nuxt
+.nuxt
+.output
+
+# Cloudflare / Wrangler
+.wrangler
+.dev.vars
+
+# Vite / tooling
+.cache
+.turbo
+*.tsbuildinfo
+.vite
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# Firebase (legacy)
+.firebase
+firebase-debug.log

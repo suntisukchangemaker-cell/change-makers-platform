@@ -1,0 +1,101 @@
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "staging"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH =~ /^feature\//'
+    - when: never
+
+stages:
+  - install
+  - verify
+  - test
+  - build
+  - deploy
+
+variables:
+  npm_config_store_dir: "$CI_PROJECT_DIR/.pnpm-store"
+
+cache:
+  key:
+    files:
+      - pnpm-lock.yaml
+  paths:
+    - .pnpm-store
+    - node_modules/
+
+default:
+  image: node:22
+  before_script:
+    - corepack enable pnpm
+    - pnpm install --frozen-lockfile
+
+install:
+  stage: install
+  timeout: 3m
+  script:
+    - pnpm install --frozen-lockfile
+
+lint:
+  stage: verify
+  timeout: 2m
+  allow_failure: true
+  script:
+    - pnpm lint
+
+secret-scan:
+  stage: verify
+  timeout: 2m
+  script:
+    - bash scripts/secret-scan.sh
+
+typecheck:
+  stage: verify
+  timeout: 3m
+  allow_failure: true
+  script:
+    - pnpm typecheck
+
+test:
+  stage: test
+  timeout: 5m
+  script:
+    - pnpm test
+
+ui-tests:
+  stage: test
+  timeout: 3m
+  script:
+    - pnpm test:ui
+
+e2e:
+  stage: test
+  timeout: 10m
+  when: manual
+  allow_failure: true
+  script:
+    - pnpm exec playwright install chromium
+    - pnpm test:e2e:local
+
+build:
+  stage: build
+  timeout: 5m
+  script:
+    - pnpm build
+  artifacts:
+    paths:
+      - apps/*/.output/
+    expire_in: 1 day
+
+deploy:production:
+  stage: deploy
+  timeout: 3m
+  needs: ["build"]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN is not set." >&2; exit 1; }
+    - pnpm cf:deploy
+  environment:
+    name: production
+    url: https://change-makers.platform

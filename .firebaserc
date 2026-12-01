@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "change-makers-platform"
+  },
+  "targets": {
+    "change-makers-platform": {
+      "hosting": {
+        "portal": ["change-makers-portal"],
+        "hub": ["change-makers-hub"],
+        "vault": ["change-makers-vault"]
+      }
+    }
+  }
+}

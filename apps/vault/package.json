@@ -1,0 +1,31 @@
+{
+  "name": "vault",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "lint": "eslint .",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run --passWithNoTests",
+    "test:unit": "vitest run tests/unit --passWithNoTests",
+    "test:ui": "vitest run tests/ui --passWithNoTests",
+    "test:e2e:local": "playwright test"
+  },
+  "dependencies": {
+    "nuxt": "^3.14.0",
+    "@nuxtjs/tailwindcss": "^6.12.0",
+    "@nuxtjs/supabase": "^1.4.0"
+  },
+  "devDependencies": {
+    "vitest": "^2.0.0",
+    "@playwright/test": "^1.48.0",
+    "vue-tsc": "^2.0.0",
+    "typescript": "^5.6.0",
+    "eslint": "^9.0.0",
+    "@nuxt/eslint-config": "^0.6.0",
+    "@types/node": "^20.0.0"
+  }
+}

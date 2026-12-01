@@ -1,0 +1,37 @@
+:root {
+  /* 60-30-10 palette */
+  --color-canvas-light: #F8FAFC;
+  --color-canvas-dark: #0B1120;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+  /* 10% accent */
+  --color-accent: #2563EB;
+  --color-verified: #0D9488;
+  --color-pending: #D97706;
+  --color-danger: #DC2626;
+}
+
+.dark {
+  --color-canvas: var(--color-canvas-dark);
+  --color-surface: #0F172A;
+  --color-border: #1E293B;
+}
+
+:root {
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif;
+  --font-body: 'Sarabun', 'Noto Sans Thai', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+.countdown, .currency, .credential, .audit-log {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

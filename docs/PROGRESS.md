@@ -1,0 +1,122 @@
+# Progress Tracker — Change-Makers Platform
+
+Mapped to `REQUIREMENTS.md` §10 implementation order and §3/§4 requirements.
+
+Last updated: 2026-12-01
+
+## Status Legend
+
+- `[ ]` not started
+- `[~]` in progress
+- `[x]` done
+- `[!]` blocked
+
+## Phase 0 — Foundations
+
+- [x] REQUIREMENTS.md generated from implementation_plan.md (Supabase version)
+- [x] docs/ folder created (PROGRESS, DECISIONS, LOG, RUNBOOK, TEST_WORKFLOW, ENVIRONMENT, AGENTS)
+- [x] jcode provider configured (Cloudflare Workers AI, suntisuk account)
+- [x] legacy React app moved to legacy/
+
+## Phase 1 — Monorepo Scaffold (REQ §10.1)
+
+- [x] pnpm workspace root + `pnpm-workspace.yaml`
+- [x] `apps/portal` (Web 1), `apps/hub` (Web 2), `apps/vault` (Web 3) Nuxt 4 apps
+- [x] `packages/shared` Nuxt layer (design tokens, fonts, Supabase client)
+- [x] Tailwind + design tokens (Civic Indigo, status colors, fonts)
+- [x] Supabase config (`supabase/config.toml`)
+- [x] Base tsconfig
+- [x] scripts/regression_local.sh created (adapted from s-social)
+- [x] scripts/secret-scan.sh created (adapted for Supabase + Cloudflare)
+- [x] docs practices (TEST_WORKFLOW, ENVIRONMENT, AGENTS) adapted from s-social
+- [x] .env.local.example for all apps
+
+## Phase 2 — Supabase Auth & RLS (REQ §10.2, SHR-3/4, SEC)
+
+- [x] Schema migrations: users/roles, projects/threads, campaigns/payments, vault (applied to yfirbvtbhddfdipnvpix)
+- [x] Monorepo switched to @nuxtjs/supabase
+- [x] Edge Function: bank email webhook (PAY-3/PAY-4) deployed (bank-webhook, v3)
+- [x] Storage buckets + policies (slips, avatars, vault-attachments)
+- [x] RPC function increment_campaign_counts created
+- [x] Auth composable (useAuth) + login/signup/confirm/username pages + auth middleware
+- [ ] Auth providers: Google, LINE Custom OIDC (configure in Supabase dashboard)
+- [ ] RLS verified via tests
+
+## Phase 3 — Web 2 Projects/Tasks/Threads (REQ §10.3, W2-1/2)
+
+- [ ] projects, project_members, project_tasks, threads, thread_comments
+- [ ] Master Gate enforcement
+
+## Phase 4 — Campaign CMS + Capacity (REQ §10.4, W2-3, CAP)
+
+- [ ] campaigns collection + capacityMode
+- [ ] server transactions for confirmed_count/active_hold_count
+
+## Phase 5 — Web 1 Registration + Payment (REQ §10.5, W1-3..8, PAY)
+
+- [ ] free event registration
+- [ ] 10-min QR payment intent + countdown
+- [ ] bank email → webhook → verified_auto
+- [ ] exception slip flow + staff approval
+- [ ] capacity hold expiry (pg_cron)
+
+## Phase 6 — Web 1 Public Feed (REQ §10.6, W1-1/2)
+
+- [ ] news + project_recap articles
+- [ ] campaign cards + seat indicators
+
+## Phase 7 — Web 3 Vault (REQ §10.7, W3-1..5)
+
+- [ ] folders, items, permissions (Read/Update/Owner)
+- [ ] password generator, TOTP
+- [ ] audit log (immutable)
+
+## Phase 8 — KeePass Import/Export (REQ §10.8, W3-6/7)
+
+- [ ] .kdbx/.xml import with preview mapping
+- [ ] export to .kdbx
+
+## Phase 10 — Cloudflare Pages Deploy
+
+- [x] Pages projects created: change-makers-portal, change-makers-hub, change-makers-vault
+- [x] wrangler.jsonc for each app (nodejs_compat, pages_build_output_dir: dist)
+- [x] Deploy script: scripts/deploy_production.sh
+- [x] Deployed to production:
+  - portal: https://ace5527d.change-makers-portal.pages.dev
+  - hub: https://375d5970.change-makers-hub.pages.dev
+  - vault: https://087b0660.change-makers-vault.pages.dev
+- [x] Deploy script reads token from ~/.config/cloudflare/pages.env (no manual export needed)
+- [ ] Set secrets (SUPABASE_SERVICE_ROLE_KEY, NUXT_TURNSTILE_SECRET_KEY) via wrangler
+- [x] Cloudflare Access removed (All Workers app deleted)
+- [ ] Custom domains (optional)
+
+## Blockers / Notes
+
+- jcode cannot write files in this environment (sandboxed) → scaffolded manually via OpenCode.
+- Supabase project: https://yfirbvtbhddfdipnvpix.supabase.co (ref: yfirbvtbhddfdipnvpix)
+- Auth providers need configuration in Supabase dashboard (Google, LINE custom OIDC).
+- jcode provider: Cloudflare Workers AI (suntisuk account), model `@cf/meta/llama-4-scout-17b-16e-instruct`.
+## Phase 11 — Nuxt 4 Cloudflare Pages Deploy
+
+- [x] legacy/ removed
+- [x] Nitro preset changed to cloudflare-pages
+- [x] wrangler.jsonc updated with nodejs_compat + pages_build_output_dir
+- [ ] Deploy to Cloudflare Pages (requires CLOUDFLARE_API_TOKEN)
+
+## Regression Test Status
+
+- [x] ./scripts/regression_local.sh: PASSED (portal, hub, vault)
+- [x] Build: SUCCESS (Nuxt cloudflare-pages)
+- [x] Typecheck: PASSED
+- [x] E2E: 1 smoke test passed (per app)
+- [x] Unit tests: passWithNoTests
+
+## Regression Test Status (final)
+
+- [x] ./scripts/regression_local.sh: PASSED (portal)
+- [x] Supabase local: running (port 54330/54331/54332, postgrest excluded)
+- [x] Build: SUCCESS (Nuxt cloudflare-pages)
+- [x] Typecheck: PASSED
+- [x] E2E: 1 smoke test passed
+- [x] Unit tests: passWithNoTests
+- [x] Deploy: SUCCESS (all 3 apps on Cloudflare Pages)

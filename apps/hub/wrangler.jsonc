@@ -1,0 +1,10 @@
+{
+  "name": "change-makers-hub",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "dist",
+  "vars": {
+    "NUXT_PUBLIC_SUPABASE_URL": "https://yfirbvtbhddfdipnvpix.supabase.co",
+    "NUXT_PUBLIC_SUPABASE_KEY": "sb_publishable_5MXXUHjxXvs5OJKPNnKG-A_7dy9i-JE"
+  }
+}

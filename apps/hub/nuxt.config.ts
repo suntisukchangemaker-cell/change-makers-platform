@@ -1,0 +1,11 @@
+import { defineNuxtConfig } from 'nuxt/config'
+
+export default defineNuxtConfig({
+  extends: ['../../packages/shared'],
+  modules: ['@nuxtjs/supabase'],
+  devtools: { enabled: true },
+  compatibilityDate: '2025-01-01',
+  nitro: {
+    preset: 'cloudflare-pages',
+  },
+})
