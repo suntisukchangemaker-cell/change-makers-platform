@@ -116,3 +116,11 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Kept auth improvements (autocomplete, show-password, aria, id/for).
 - Kept useDarkMode composable (dark mode toggle still works).
 - Regression 9 passed. Deployed to production.
+
+### 2026-12-01 — Domain rename
+- Created new Pages projects: change-makers (portal), hub-change-makers (hub), vault-change-makers (vault).
+- Deployed all 3; production URLs:
+  - Portal: https://change-makers.pages.dev
+  - Hub: https://hub-change-makers.pages.dev
+  - Vault: https://vault-change-makers.pages.dev
+- Note: hub.change-makers.pages.dev / vault.change-makers.pages.dev are reserved by Cloudflare and unavailable.

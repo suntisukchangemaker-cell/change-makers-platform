@@ -41,10 +41,17 @@ export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-78bd83d9d23ac92194ace8186
 
 deploy_app() {
   local app="$1"
-  echo "=== Deploying $app ==="
+  local project=""
+  case "$app" in
+    portal) project="change-makers" ;;
+    hub) project="hub-change-makers" ;;
+    vault) project="vault-change-makers" ;;
+    *) project="change-makers-$app" ;;
+  esac
+  echo "=== Deploying $app (project: $project) ==="
   cd "$REPO_ROOT/apps/$app"
   pnpm build
-  npx wrangler pages deploy dist --project-name="change-makers-$app" --branch=main
+  npx wrangler pages deploy dist --project-name="$project" --branch=main
   echo "=== $app deployed ==="
   cd "$REPO_ROOT"
 }
