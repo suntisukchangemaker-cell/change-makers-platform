@@ -169,3 +169,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `supabase/migrations/20261202103000_phase5_registrations.sql` (FR-DM-01, FR-ARCH-02): registrations table (spec payment_channel/payment_status enums) + `register_free_campaign` SECURITY DEFINER atomic function (capacity check, not_required, confirmed_count increment).
 - Added `apps/hub/tests/unit/free-registration.test.ts` (2 passed): free registration confirmed and capacity rejection.
 - Applied to remote Supabase. Portal regression: 9 passed.
+
+### 2026-12-02 — Phase 5 increment: payment intent backend (10-min QR)
+- Added `supabase/migrations/20261202104500_phase5_payment_intents.sql` (FR-DM-01, FR-ARCH-02): payment_intents table + `create_payment_intent` SECURITY DEFINER RPC (10-min expiry, awaiting_qr registration, hold increment).
+- Added `apps/hub/tests/unit/payment-intent.test.ts` (1 passed): intent created with ~10min expiry, awaiting_qr/qr_webhook, hold incremented.
+- Applied to remote Supabase. Portal regression: 9 passed. Countdown UI still pending.
