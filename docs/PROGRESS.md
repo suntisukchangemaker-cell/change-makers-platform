@@ -27,10 +27,10 @@ An item is `[x]` only when all applicable checks are true:
 
 ## Phase 0 — Foundations
 
-- [ ] REQUIREMENTS.md / docs baseline present and mapped to FR IDs
-- [ ] docs/ folder conventions (PROGRESS, DECISIONS, LOG, RUNBOOK, TEST_WORKFLOW, ENVIRONMENT, AGENTS)
-- [ ] legacy app handling decided/recorded
-- [ ] jcode/provider tooling documented (if used)
+- [x] REQUIREMENTS.md / docs baseline present and mapped to FR IDs (verified 2026-12-02: `REQUIREMENTS.md`, `docs/FUNCTIONAL_REQUIREMENTS.md` with FR/NFR/DM/SEC IDs present)
+- [x] docs/ folder conventions (PROGRESS, DECISIONS, LOG, RUNBOOK, TEST_WORKFLOW, ENVIRONMENT, AGENTS) (verified 2026-12-02: all files present under `docs/`)
+- [x] legacy app handling decided/recorded (verified 2026-12-02: DECISIONS/LOG record legacy move; no top-level `legacy/` dir in current tree)
+- [x] jcode/provider tooling documented (if used) (verified 2026-12-02: documented in `docs/DECISIONS.md` and `docs/LOG.md`)
 
 ## Phase 1 — Monorepo Scaffold (REQ §10.1)
 

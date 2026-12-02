@@ -278,3 +278,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 ### 2026-12-02 — PROGRESS reset for DoD re-verification
 - Reset `docs/PROGRESS.md`: all items set to not verified / blocked per user request ("ถือว่ายังไม่ได้ทำอะไรเลย").
 - Added explicit Definition of Done (DoD) checklist; existing code/tests remain in repo but require DoD recheck before marking `[x]`.
+
+### 2026-12-02 — Phase 0 Foundations DoD recheck
+- Rechecked Phase 0 items against DoD (docs/baseline verification, no code change).
+- Verified: REQUIREMENTS.md + FUNCTIONAL_REQUIREMENTS.md (FR/NFR/DM/SEC IDs), docs conventions present, legacy handling recorded in DECISIONS/LOG, jcode/provider tooling documented.
+- Updated `docs/PROGRESS.md` Phase 0 items to [x] with evidence.
