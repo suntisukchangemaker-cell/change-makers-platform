@@ -40,7 +40,7 @@ Last updated: 2026-12-02
 - [x] RPC function increment_campaign_counts created
 - [x] Auth composable (useAuth) + login/signup/confirm/username pages + auth middleware
 - [ ] Auth providers: Google, LINE Custom OIDC (configure in Supabase dashboard)
-- [ ] RLS verified via tests
+- [x] RLS verified via tests (portal unit RLS checks: campaigns/articles published-only, vault_folders anon insert denied)
 
 ## Phase 3 — Web 2 Projects/Tasks/Threads (REQ §10.3, W2-1/2)
 

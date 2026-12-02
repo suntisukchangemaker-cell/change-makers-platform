@@ -270,3 +270,7 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Test-first: `apps/vault/tests/unit/keepass-xml.test.ts` (+1, 2 passed), `apps/vault/tests/e2e/vault.spec.ts` (+1, 7 passed).
 - Verification: portal regression 12 passed. Secret scan clean.
 - Remaining: .kdbx binary import/export still pending.
+
+### 2026-12-02 — Phase 2 increment: RLS verification tests
+- Added `apps/portal/tests/unit/rls.test.ts` verifying anon RLS behavior against local Supabase (campaigns/articles published-only visibility, vault_folders anon insert denied).
+- Verification: vitest 3 passed; portal regression 12 passed. Secret scan clean.
