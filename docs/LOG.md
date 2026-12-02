@@ -190,3 +190,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `supabase/migrations/20261202111500_phase5_hold_expiry.sql` (FR-ARCH-02, FR-DEC-07): `expire_stale_payment_intents()` SECURITY DEFINER function (expires stale awaiting_payment intents, releases holds, marks registrations expired) + best-effort pg_cron schedule.
 - Added `apps/hub/tests/unit/capacity-hold-expiry.test.ts` (1 passed).
 - Applied to remote Supabase. Portal regression: 10 passed (first run had transient E2E flake, rerun green).
+
+### 2026-12-02 — Phase 5 increment: exception slip/approval RPCs
+- Added `supabase/migrations/20261202113000_phase5_exception_approval.sql` (FR-DEC-02, FR-DM-01): submit_exception_registration (cash/proxy_transfer, pending_staff_approval, slip path) and staff approve/reject RPCs (verified_manual/rejected, capacity-checked confirm increment).
+- Added `apps/hub/tests/unit/exception-approval.test.ts` (3 passed).
+- Applied to remote Supabase. Portal regression: 10 passed. UI flow still pending.

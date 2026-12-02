@@ -58,7 +58,7 @@ Last updated: 2026-12-02
 - [x] free event registration (registrations table + register_free_campaign RPC, migration 20261202103000)
 - [x] 10-min QR payment intent + countdown (backend RPC/migration 20261202104500 + PaymentCountdown UI + portal E2E)
 - [x] bank email → webhook → verified_auto (verify_payment_intent RPC, migration 20261202110000; edge function deployed, secrets user-managed)
-- [ ] exception slip flow + staff approval
+- [~] exception slip flow + staff approval (DB/RPC: submit_exception_registration, approve/reject_exception_registration, migration 20261202113000; UI pending)
 - [x] capacity hold expiry (pg_cron) (expire_stale_payment_intents function + best-effort cron schedule, migration 20261202111500)
 
 ## Phase 6 — Web 1 Public Feed (REQ §10.6, W1-1/2)
