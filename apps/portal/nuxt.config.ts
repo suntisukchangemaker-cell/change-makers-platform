@@ -10,7 +10,7 @@ export default defineNuxtConfig({
   },
   supabase: {
     redirectOptions: {
-      exclude: ['/', '/login', '/signup', '/signup/*', '/auth/*', '/projects', '/projects/*', '/campaigns', '/campaigns/*', '/campaigns/**'],
+      exclude: ['/', '/login', '/signup', '/signup/*', '/auth/*', '/projects', '/projects/*', '/campaigns', '/campaigns/*', '/campaigns/**', '/registrations', '/registrations/*'],
     },
   },
 })

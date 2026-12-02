@@ -195,3 +195,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `supabase/migrations/20261202113000_phase5_exception_approval.sql` (FR-DEC-02, FR-DM-01): submit_exception_registration (cash/proxy_transfer, pending_staff_approval, slip path) and staff approve/reject RPCs (verified_manual/rejected, capacity-checked confirm increment).
 - Added `apps/hub/tests/unit/exception-approval.test.ts` (3 passed).
 - Applied to remote Supabase. Portal regression: 10 passed. UI flow still pending.
+
+### 2026-12-02 — Phase 5 increment: registrations approval desk UI
+- Added `packages/shared/composables/useRegistrations.ts` and `apps/hub/pages/registrations/index.vue` (pending/approved/rejected filters, approve/reject actions calling RPCs).
+- Added `apps/hub/tests/e2e/registrations.spec.ts` (1 passed).
+- Updated Supabase redirect excludes for `/registrations`.
+- Portal regression: 10 passed. Phase 5 exception slip flow + staff approval marked complete.
