@@ -147,3 +147,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Extended `packages/shared/composables/useProjects.ts` with Thread type, fetchThreads, createThread (FR-DM-01).
 - Added threads section to `apps/hub/pages/projects/[id].vue` (list/create).
 - Added `apps/hub/tests/e2e/project-threads.spec.ts` (1 passed). Hub project E2E: 3 passed. Portal regression: 9 passed.
+
+### 2026-12-02 — Phase 3 increment: Master Gate RLS verification + recursion fix
+- Added `apps/hub/tests/unit/master-gate.test.ts` (vitest, psql against local Supabase) verifying member can read project/tasks/threads and non-member cannot (FR-DM-01, SEC-01).
+- Fixed RLS recursion in `project_members_select` by adding `public.is_project_member()` SECURITY DEFINER helper and updating policies in `supabase/migrations/20261202090316_phase3_projects_threads.sql`; applied same fix to remote.
+- Portal regression: 9 passed. Hub unit master-gate: 2 passed.

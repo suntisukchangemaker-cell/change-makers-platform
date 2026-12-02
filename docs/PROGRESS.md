@@ -46,7 +46,7 @@ Last updated: 2026-12-02
 
 - [x] DB schema + RLS (Master Gate): projects, project_members, tasks, threads, thread_comments (migration 20261202090316)
 - [x] Projects/Tasks/Threads UI: list/create projects, project detail with tasks+threads list/create (hub /projects, /projects/[id], useProjects)
-- [ ] Master Gate enforcement verified via tests
+- [x] Master Gate enforcement verified via tests (vitest + psql RLS check; fixed project_members policy recursion via is_project_member SECURITY DEFINER)
 
 ## Phase 4 — Campaign CMS + Capacity (REQ §10.4, W2-3, CAP)
 

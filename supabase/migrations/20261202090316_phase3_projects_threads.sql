@@ -10,6 +10,20 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Helper: membership check (SECURITY DEFINER to avoid RLS recursion)
+CREATE OR REPLACE FUNCTION public.is_project_member(p_project_id uuid)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.project_members
+    WHERE project_id = p_project_id AND user_id = auth.uid()
+  );
+$$;
+
 -- projects
 CREATE TABLE IF NOT EXISTS public.projects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -99,7 +113,7 @@ ALTER TABLE public.thread_comments ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "projects_select_members" ON public.projects;
 CREATE POLICY "projects_select_members" ON public.projects
   FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = id AND pm.user_id = auth.uid()));
+  USING (public.is_project_member(id));
 
 DROP POLICY IF EXISTS "projects_insert_authenticated" ON public.projects;
 CREATE POLICY "projects_insert_authenticated" ON public.projects
@@ -121,7 +135,7 @@ CREATE POLICY "projects_delete_owner" ON public.projects
 DROP POLICY IF EXISTS "project_members_select" ON public.project_members;
 CREATE POLICY "project_members_select" ON public.project_members
   FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = project_id AND pm.user_id = auth.uid()));
+  USING (user_id = auth.uid() OR public.is_project_member(project_id));
 
 DROP POLICY IF EXISTS "project_members_insert_owner" ON public.project_members;
 CREATE POLICY "project_members_insert_owner" ON public.project_members
@@ -137,18 +151,18 @@ CREATE POLICY "project_members_delete_owner" ON public.project_members
 DROP POLICY IF EXISTS "tasks_select_members" ON public.tasks;
 CREATE POLICY "tasks_select_members" ON public.tasks
   FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = project_id AND pm.user_id = auth.uid()));
+  USING (public.is_project_member(project_id));
 
 DROP POLICY IF EXISTS "tasks_insert_members" ON public.tasks;
 CREATE POLICY "tasks_insert_members" ON public.tasks
   FOR INSERT TO authenticated
-  WITH CHECK (EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = project_id AND pm.user_id = auth.uid()) AND created_by = auth.uid());
+  WITH CHECK (public.is_project_member(project_id) AND created_by = auth.uid());
 
 DROP POLICY IF EXISTS "tasks_update_members" ON public.tasks;
 CREATE POLICY "tasks_update_members" ON public.tasks
   FOR UPDATE TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = project_id AND pm.user_id = auth.uid()))
-  WITH CHECK (EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = project_id AND pm.user_id = auth.uid()));
+  USING (public.is_project_member(project_id))
+  WITH CHECK (public.is_project_member(project_id));
 
 DROP POLICY IF EXISTS "tasks_delete_owner" ON public.tasks;
 CREATE POLICY "tasks_delete_owner" ON public.tasks
@@ -159,12 +173,12 @@ CREATE POLICY "tasks_delete_owner" ON public.tasks
 DROP POLICY IF EXISTS "threads_select_members" ON public.threads;
 CREATE POLICY "threads_select_members" ON public.threads
   FOR SELECT TO authenticated
-  USING (project_id IS NULL OR EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = project_id AND pm.user_id = auth.uid()));
+  USING (project_id IS NULL OR public.is_project_member(project_id));
 
 DROP POLICY IF EXISTS "threads_insert_members" ON public.threads;
 CREATE POLICY "threads_insert_members" ON public.threads
   FOR INSERT TO authenticated
-  WITH CHECK (author_id = auth.uid() AND (project_id IS NULL OR EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = project_id AND pm.user_id = auth.uid())));
+  WITH CHECK (author_id = auth.uid() AND (project_id IS NULL OR public.is_project_member(project_id)));
 
 DROP POLICY IF EXISTS "threads_update_author" ON public.threads;
 CREATE POLICY "threads_update_author" ON public.threads
@@ -181,7 +195,11 @@ CREATE POLICY "threads_delete_author" ON public.threads
 DROP POLICY IF EXISTS "thread_comments_select" ON public.thread_comments;
 CREATE POLICY "thread_comments_select" ON public.thread_comments
   FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.threads t WHERE t.id = thread_id AND (t.project_id IS NULL OR EXISTS (SELECT 1 FROM public.project_members pm WHERE pm.project_id = t.project_id AND pm.user_id = auth.uid()))));
+  USING (EXISTS (
+    SELECT 1 FROM public.threads t
+    WHERE t.id = thread_id
+      AND (t.project_id IS NULL OR public.is_project_member(t.project_id))
+  ));
 
 DROP POLICY IF EXISTS "thread_comments_insert" ON public.thread_comments;
 CREATE POLICY "thread_comments_insert" ON public.thread_comments
