@@ -88,6 +88,22 @@
       </div>
 
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+        <h2 class="font-semibold">นำเข้า KeePass (Import)</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-300">รองรับไฟล์ KeePass .xml (preview mapping) และ .kdbx (เร็วๆ นี้)</p>
+        <input type="file" accept=".xml,.kdbx" class="block text-sm" @change="onKeePassFile" />
+        <div v-if="importPreview" class="space-y-2">
+          <div class="text-sm font-medium">Preview mapping ({{ importPreview.groups.length }} กลุ่ม)</div>
+          <ul class="text-sm divide-y divide-slate-200 dark:divide-slate-800">
+            <li v-for="g in importPreview.groups" :key="g.name" class="py-2 flex justify-between">
+              <span>{{ g.name }}</span>
+              <span class="text-slate-500">{{ g.entries.length }} รายการ</span>
+            </li>
+          </ul>
+        </div>
+        <p v-if="importError" class="text-sm text-red-600 dark:text-red-400">{{ importError }}</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
         <h2 class="font-semibold">ตัวสร้างรหัสผ่าน (Password Generator)</h2>
         <div class="flex flex-wrap gap-3 text-sm">
           <label class="inline-flex items-center gap-2"><input v-model="pwOpts.upper" type="checkbox" /> A-Z</label>
@@ -125,6 +141,7 @@
 <script setup lang="ts">
 import { generatePassword } from '../../../packages/shared/utils/password-generator'
 import { generateTotp, totpRemainingSeconds } from '../../../packages/shared/utils/totp'
+import { parseKeePassXml, type KeePassPreview } from '../../../packages/shared/utils/keepass-xml'
 
 useDarkMode()
 
@@ -178,6 +195,26 @@ async function onAddPermission() {
   if (ok) {
     permUserId.value = ''
     folderPermissions.value = await fetchFolderPermissions(selectedFolderId.value)
+  }
+}
+
+const importPreview = ref<KeePassPreview | null>(null)
+const importError = ref<string | null>(null)
+
+async function onKeePassFile(e: Event) {
+  importPreview.value = null
+  importError.value = null
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  if (file.name.toLowerCase().endsWith('.kdbx')) {
+    importError.value = 'ไฟล์ .kdbx ยังไม่รองรับใน preview นี้ (ใช้ .xml ก่อน)'
+    return
+  }
+  try {
+    const text = await file.text()
+    importPreview.value = parseKeePassXml(text)
+  } catch (err: any) {
+    importError.value = err?.message || 'ไม่สามารถอ่านไฟล์ได้'
   }
 }
 

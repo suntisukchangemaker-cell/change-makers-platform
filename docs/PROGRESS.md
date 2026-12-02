@@ -74,7 +74,7 @@ Last updated: 2026-12-02
 
 ## Phase 8 — KeePass Import/Export (REQ §10.8, W3-6/7)
 
-- [ ] .kdbx/.xml import with preview mapping
+- [~] .kdbx/.xml import with preview mapping (KeePass XML parser + preview UI done; .kdbx parse and DB import commit pending)
 - [ ] export to .kdbx
 
 ## Phase 10 — Cloudflare Pages Deploy

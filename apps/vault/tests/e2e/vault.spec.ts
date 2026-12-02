@@ -25,4 +25,10 @@ test.describe('Vault (Phase 7)', () => {
     await expect(page.getByRole('heading', { name: /สิทธิ์|permissions/i })).toBeVisible()
     await expect(page.getByRole('button', { name: /เพิ่มสิทธิ์|add permission|share/i })).toBeVisible()
   })
+
+  test('vault page shows KeePass import preview', async ({ page }) => {
+    await page.goto('/vault')
+    await expect(page.getByRole('heading', { name: /import|นำเข้า/i })).toBeVisible()
+    await expect(page.getByText(/keepass|\.xml|\.kdbx/i).first()).toBeVisible()
+  })
 })

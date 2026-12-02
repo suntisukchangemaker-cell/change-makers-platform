@@ -240,3 +240,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added permissions/share card to `apps/vault/pages/vault.vue` (user ID + read/update/owner role, list permissions).
 - Extended `apps/vault/tests/e2e/vault.spec.ts` (4 passed). Portal regression: 12 passed.
 - Phase 7 folder/item/permission checkbox complete.
+
+### 2026-12-02 — Phase 8 increment: KeePass XML import preview
+- Added `packages/shared/utils/keepass-xml.ts` (KeePass 2.x XML parser, group/entry preview mapping).
+- Added import preview card to `apps/vault/pages/vault.vue` (.xml preview, .kdbx placeholder message).
+- Tests: `apps/vault/tests/unit/keepass-xml.test.ts` (1 passed), `apps/vault/tests/e2e/vault.spec.ts` (5 passed). Portal regression: 12 passed.
+- .kdbx parsing and actual DB import commit still pending.
