@@ -217,3 +217,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Wired `apps/portal/pages/index.vue` to fetch published `articles` from Supabase (anon) with static fallback; added `data-testid="articles-feed"`/`article-card`.
 - Added `apps/portal/tests/e2e/articles-feed.spec.ts` (1 passed).
 - Portal regression: 12 passed. Phase 6 complete.
+
+### 2026-12-02 — Phase 7 increment: vault schema + basic UI
+- Added `supabase/migrations/20261202123000_phase7_vault_schema.sql` (FR-DM-01, W3-1, SEC-03/04): vault_groups/group_members/folders/folder_permissions/items/item_permissions/audit_logs tables, RLS, has_vault_folder_role helper, immutable audit log triggers.
+- Added `packages/shared/composables/useVault.ts` and `apps/vault/pages/vault.vue` (folder/item list+create, audit log insert on item create).
+- Added `apps/vault/tests/unit/vault-schema.test.ts` (1 passed) and `apps/vault/tests/e2e/vault.spec.ts` (1 passed). Updated redirect excludes.
+- Applied migration to remote Supabase. Portal regression: 12 passed. Share/permission UI still pending.

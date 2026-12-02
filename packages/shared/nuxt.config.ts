@@ -24,7 +24,7 @@ export default defineNuxtConfig({
     redirectOptions: {
       login: '/login',
       callback: '/auth/confirm',
-      exclude: ['/', '/login', '/signup', '/signup/*', '/auth/*', '/projects', '/projects/*', '/campaigns', '/campaigns/*', '/campaigns/**', '/registrations', '/registrations/*', '/articles', '/articles/*'],
+      exclude: ['/', '/login', '/signup', '/signup/*', '/auth/*', '/projects', '/projects/*', '/campaigns', '/campaigns/*', '/campaigns/**', '/registrations', '/registrations/*', '/articles', '/articles/*', '/vault', '/vault/*'],
     },
   },
   runtimeConfig: {

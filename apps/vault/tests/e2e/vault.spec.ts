@@ -1,0 +1,10 @@
+import { test, expect } from '@playwright/test'
+
+test.describe('Vault (Phase 7)', () => {
+  test('vault page renders heading and create folder form', async ({ page }) => {
+    await page.goto('/vault')
+    await expect(page.getByRole('heading', { level: 1, name: /vault|คลังรหัสผ่าน/i })).toBeVisible()
+    await expect(page.getByLabel(/ชื่อโฟลเดอร์|folder name/i)).toBeVisible()
+    await expect(page.getByRole('button', { name: /สร้างโฟลเดอร์|create folder/i })).toBeVisible()
+  })
+})
