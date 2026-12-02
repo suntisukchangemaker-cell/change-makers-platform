@@ -31,4 +31,12 @@ test.describe('Vault (Phase 7)', () => {
     await expect(page.getByRole('heading', { name: /import|นำเข้า/i })).toBeVisible()
     await expect(page.getByText(/keepass|\.xml|\.kdbx/i).first()).toBeVisible()
   })
+
+  test('KeePass XML preview shows commit button', async ({ page }) => {
+    await page.goto('/vault')
+    const xml = `<?xml version="1.0"?><KeePassFile><Root><Group><Name>Root</Name><Group><Name>Team</Name><Entry><String><Key>Title</Key><Value>GH</Value></String></Entry></Group></Group></Root></KeePassFile>`
+    await page.locator('input[type="file"][accept=".xml,.kdbx"]').setInputFiles({ name: 'test.xml', mimeType: 'text/xml', buffer: Buffer.from(xml) })
+    await expect(page.getByText('Team')).toBeVisible()
+    await expect(page.getByRole('button', { name: /นำเข้าเข้าคลัง|commit import/i })).toBeVisible()
+  })
 })

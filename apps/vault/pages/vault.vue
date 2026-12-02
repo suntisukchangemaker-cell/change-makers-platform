@@ -99,6 +99,8 @@
               <span class="text-slate-500">{{ g.entries.length }} รายการ</span>
             </li>
           </ul>
+          <button type="button" :disabled="loading" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium" @click="onCommitImport">นำเข้าเข้าคลัง (Commit import)</button>
+          <p v-if="importSuccess" class="text-sm text-emerald-600 dark:text-emerald-400">{{ importSuccess }}</p>
         </div>
         <p v-if="importError" class="text-sm text-red-600 dark:text-red-400">{{ importError }}</p>
       </div>
@@ -200,10 +202,12 @@ async function onAddPermission() {
 
 const importPreview = ref<KeePassPreview | null>(null)
 const importError = ref<string | null>(null)
+const importSuccess = ref<string | null>(null)
 
 async function onKeePassFile(e: Event) {
   importPreview.value = null
   importError.value = null
+  importSuccess.value = null
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
   if (file.name.toLowerCase().endsWith('.kdbx')) {
@@ -216,6 +220,27 @@ async function onKeePassFile(e: Event) {
   } catch (err: any) {
     importError.value = err?.message || 'ไม่สามารถอ่านไฟล์ได้'
   }
+}
+
+async function onCommitImport() {
+  if (!importPreview.value) return
+  importError.value = null
+  importSuccess.value = null
+  if (!user.value) { importError.value = 'กรุณาเข้าสู่ระบบก่อนนำเข้า'; return }
+  let foldersCreated = 0
+  let itemsCreated = 0
+  for (const g of importPreview.value.groups) {
+    const folder = await createFolder(g.name)
+    if (!folder) continue
+    foldersCreated++
+    for (const entry of g.entries) {
+      const payload = JSON.stringify({ username: entry.username, password: entry.password, url: entry.url })
+      const item = await createItem(folder.id, entry.title || 'Untitled', payload)
+      if (item) itemsCreated++
+    }
+  }
+  importSuccess.value = `นำเข้าสำเร็จ: ${foldersCreated} โฟลเดอร์, ${itemsCreated} รายการ`
+  await loadFolders()
 }
 
 const generatedPassword = ref('')

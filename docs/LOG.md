@@ -246,3 +246,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added import preview card to `apps/vault/pages/vault.vue` (.xml preview, .kdbx placeholder message).
 - Tests: `apps/vault/tests/unit/keepass-xml.test.ts` (1 passed), `apps/vault/tests/e2e/vault.spec.ts` (5 passed). Portal regression: 12 passed.
 - .kdbx parsing and actual DB import commit still pending.
+
+### 2026-12-02 — Phase 8 increment: KeePass XML commit import
+- Added commit-import action in `apps/vault/pages/vault.vue` to create vault folders/items from parsed KeePass XML preview.
+- Extended `apps/vault/tests/e2e/vault.spec.ts` (6 passed, file upload + commit button visible). Portal regression: 12 passed.
+- .kdbx binary parsing still pending.
