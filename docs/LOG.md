@@ -207,3 +207,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `packages/shared/composables/useArticles.ts` and `apps/hub/pages/articles/index.vue` (list/create).
 - Added `apps/hub/tests/e2e/articles.spec.ts` (1 passed). Updated redirect excludes.
 - Applied to remote Supabase. Portal regression: 10 passed. Portal feed wiring pending.
+
+### 2026-12-02 — Phase 6 increment: campaign cards + seat indicators
+- Updated `apps/portal/pages/index.vue` to show spec-compliant seat indicators (`เหลือ X ที่นั่ง` / `ไม่จำกัดที่นั่ง`) and pricing (`ฟรี` / `QR Code X บาท`).
+- Added `supabase/migrations/20261202121500_phase6_public_read_policies.sql` for anon read of published campaigns/articles; applied to remote.
+- Added `apps/portal/tests/e2e/campaign-cards.spec.ts` (1 passed). Portal regression: 11 passed.

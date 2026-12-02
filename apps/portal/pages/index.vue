@@ -55,7 +55,7 @@
               </div>
               <p class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                ผู้สมัคร 142/200 คน
+                เหลือ 58 ที่นั่ง
               </p>
               <h3 class="text-lg font-bold">ฟื้นฟูปอดสีเขียว คลองเตยโมเดล</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300">ร่วมสำรวจและพัฒนาพื้นที่รกร้างให้เป็นสวนสาธารณะชุมชนเพื่อสุขภาพของคนเมือง</p>
@@ -74,11 +74,11 @@
             <div class="p-5 space-y-3">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-semibold px-2.5 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 rounded-full">การศึกษา & เยาวชน</span>
-                <span class="text-xs font-semibold px-2.5 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 rounded-full">มีทุนสนับสนุน</span>
+                <span class="text-xs font-semibold px-2.5 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 rounded-full">QR Code 250 บาท</span>
               </div>
               <p class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                ผู้สมัคร 88/100 คน
+                เหลือ 12 ที่นั่ง
               </p>
               <h3 class="text-lg font-bold">พี่สอนน้อง กวดวิชาทักษะดิจิทัลเพื่อชุมชน</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300">ถ่ายทอดทักษะไอทีและการรู้เท่าทันสื่อแก่เยาวชนในพื้นที่ห่างไกล</p>
@@ -101,7 +101,7 @@
               </div>
               <p class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                ผู้สมัคร 310/350 คน
+                เหลือ 40 ที่นั่ง
               </p>
               <h3 class="text-lg font-bold">เวทีรับฟังความเห็น ผังเมืองรวมกทม. ใหม่</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300">วิเคราะห์ผลกระทบด้านการจราจรและพื้นที่สาธารณะเพื่อเสนอต่อสภากรุงเทพมหานคร</p>
@@ -124,7 +124,7 @@
               </div>
               <p class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                ผู้สมัคร 50/50 คน
+                ไม่จำกัดที่นั่ง
               </p>
               <h3 class="text-lg font-bold">เครือข่ายดูแลผู้สูงวัย ติดบ้านติดเตียง</h3>
               <p class="text-sm text-slate-600 dark:text-slate-300">อบรมอาสาสมัครปฐมพยาบาลและการดูแลสุขอนามัยชุมชนร่วมกับ รพ.สต.</p>
