@@ -12,11 +12,26 @@ Supabase (Postgres/Auth/Storage) + Nuxt 4 monorepo + Cloudflare Workers.
 
 | | Local development/regression | Staging | Production |
 | :-- | :-- | :-- | :-- |
-| App URL | `http://localhost:3000` (portal/hub/vault) | staging URL | production domain |
+| App URL | `http://localhost:3000` (portal/hub/vault) | staging URL | see Production URLs below |
 | Supabase | Local `:54321` (demo keys) | staging Supabase project | production project (`yfirbvtbhddfdipnvpix`) |
 | Turnstile | test keys + local mock | testing keys | real keys |
 | Start/run | `pnpm dev:portal` + `supabase start` | deploy staging | deploy production |
-| E2E scope | full suite | `@staging` smoke | read-only specs |
+| E2E scope | full suite | `@staging` smoke | read-only smoke/prod E2E |
+
+## Production URLs
+
+| App | Cloudflare Pages project | Production URL |
+| :-- | :-- | :-- |
+| Portal (Web 1) | `change-makers` | https://change-makers.pages.dev |
+| Hub (Web 2) | `hub-change-makers` | https://hub-change-makers.pages.dev |
+| Vault (Web 3) | `vault-change-makers` | https://vault-change-makers.pages.dev |
+
+Deploy: `./scripts/deploy_production.sh [portal|hub|vault|all]`
+
+Post-deploy E2E (read-only smoke against production):
+```bash
+./scripts/e2e_production.sh
+```
 
 ## Env files (single responsibility)
 

@@ -251,3 +251,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added commit-import action in `apps/vault/pages/vault.vue` to create vault folders/items from parsed KeePass XML preview.
 - Extended `apps/vault/tests/e2e/vault.spec.ts` (6 passed, file upload + commit button visible). Portal regression: 12 passed.
 - .kdbx binary parsing still pending.
+
+### 2026-12-02 — Production URLs, Playwright prod smoke E2E, post-deploy run
+- Documented canonical production URLs in `docs/ENVIRONMENT.md` and `docs/PROGRESS.md` (Portal/Hub/Vault).
+- Updated Playwright configs (portal/hub/vault) to support `PLAYWRIGHT_BASE_URL` and disable webServer for prod runs.
+- Added read-only `production-smoke.spec.ts` per app and `scripts/e2e_production.sh`; wired post-deploy E2E in `scripts/deploy_production.sh`.
+- Ran `./scripts/e2e_production.sh`: all 3 apps PASS against production. Portal regression: 13 passed.
