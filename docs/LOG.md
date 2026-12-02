@@ -274,3 +274,7 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 ### 2026-12-02 — Phase 2 increment: RLS verification tests
 - Added `apps/portal/tests/unit/rls.test.ts` verifying anon RLS behavior against local Supabase (campaigns/articles published-only visibility, vault_folders anon insert denied).
 - Verification: vitest 3 passed; portal regression 12 passed. Secret scan clean.
+
+### 2026-12-02 — PROGRESS reset for DoD re-verification
+- Reset `docs/PROGRESS.md`: all items set to not verified / blocked per user request ("ถือว่ายังไม่ได้ทำอะไรเลย").
+- Added explicit Definition of Done (DoD) checklist; existing code/tests remain in repo but require DoD recheck before marking `[x]`.
