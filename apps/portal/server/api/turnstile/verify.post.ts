@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
     getHeader(event, 'x-real-ip') ||
     ''
 
-  let result: any
+  let result: { success?: boolean; hostname?: string; action?: string; 'error-codes'?: string[] }
   try {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -49,6 +49,7 @@ export default defineEventHandler(async (event) => {
   if (
     !result.success ||
     result.action !== action ||
+    !result.hostname ||
     !hostnames.includes(result.hostname)
   ) {
     throw createError({ statusCode: 403, statusMessage: 'forbidden' })

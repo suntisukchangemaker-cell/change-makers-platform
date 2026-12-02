@@ -187,7 +187,7 @@ const fallbackArticles: FeedArticle[] = [
 ]
 
 const articles = ref<FeedArticle[]>([])
-const supabase = useSupabaseClient() as any
+const supabase = useSupabaseClient()
 
 onMounted(async () => {
   try {
@@ -198,7 +198,7 @@ onMounted(async () => {
       .order('created_at', { ascending: false })
       .limit(6)
     if (Array.isArray(data) && data.length > 0) {
-      articles.value = data.map((a: any) => ({
+      articles.value = data.map((a: { id: string; title: string; content: string | null; article_type: string; created_at: string }) => ({
         id: a.id,
         title: a.title,
         excerpt: a.content || '',

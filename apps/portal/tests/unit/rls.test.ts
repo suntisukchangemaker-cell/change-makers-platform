@@ -16,7 +16,7 @@ async function rest(path: string, init: RequestInit = {}, key = ANON_KEY) {
     },
   })
   const text = await res.text()
-  let body: any = null
+  let body: unknown = null
   try { body = text ? JSON.parse(text) : null } catch { body = text }
   return { status: res.status, body }
 }
@@ -44,12 +44,13 @@ describe('RLS verification (Phase 2)', () => {
       body: JSON.stringify({ title: 'RLS Published', status: 'published', capacity_mode: 'unlimited', price_thb: 0 }),
     }, SERVICE_KEY)
 
-    const draftId = Array.isArray(draft.body) ? draft.body[0]?.id : draft.body?.id
-    const pubId = Array.isArray(published.body) ? published.body[0]?.id : published.body?.id
+    const getId = (b: unknown) => (Array.isArray(b) ? (b[0] as { id?: string } | undefined)?.id : (b as { id?: string } | null)?.id)
+    const draftId = getId(draft.body)
+    const pubId = getId(published.body)
 
     const { status, body } = await rest('campaigns?select=id,status,title')
     expect(status).toBe(200)
-    const ids = (body || []).map((r: any) => r.id)
+    const ids = (Array.isArray(body) ? body : []).map((r: { id: string }) => r.id)
     if (pubId) expect(ids).toContain(pubId)
     if (draftId) expect(ids).not.toContain(draftId)
 
@@ -68,12 +69,13 @@ describe('RLS verification (Phase 2)', () => {
       body: JSON.stringify({ title: 'RLS Published Article', status: 'published', type: 'news' }),
     }, SERVICE_KEY)
 
-    const draftId = Array.isArray(draft.body) ? draft.body[0]?.id : draft.body?.id
-    const pubId = Array.isArray(published.body) ? published.body[0]?.id : published.body?.id
+    const getId = (b: unknown) => (Array.isArray(b) ? (b[0] as { id?: string } | undefined)?.id : (b as { id?: string } | null)?.id)
+    const draftId = getId(draft.body)
+    const pubId = getId(published.body)
 
     const { status, body } = await rest('articles?select=id,status,title')
     expect(status).toBe(200)
-    const ids = (body || []).map((r: any) => r.id)
+    const ids = (Array.isArray(body) ? body : []).map((r: { id: string }) => r.id)
     if (pubId) expect(ids).toContain(pubId)
     if (draftId) expect(ids).not.toContain(draftId)
 

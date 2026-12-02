@@ -34,15 +34,15 @@ An item is `[x]` only when all applicable checks are true:
 
 ## Phase 1 — Monorepo Scaffold (REQ §10.1)
 
-- [ ] pnpm workspace root + `pnpm-workspace.yaml`
-- [ ] `apps/portal`, `apps/hub`, `apps/vault` Nuxt 4 apps
-- [ ] `packages/shared` Nuxt layer (tokens, fonts, Supabase client, shared utils/composables)
-- [ ] Tailwind + design tokens (Civic Indigo, status colors, fonts)
-- [ ] Supabase config (`supabase/config.toml`)
-- [ ] Base tsconfig / lint / typecheck config
-- [ ] `scripts/regression_local.sh` working and documented
-- [ ] `scripts/secret-scan.sh` working and documented
-- [ ] `.env*.example` files present; no real secrets tracked
+- [x] pnpm workspace root + `pnpm-workspace.yaml` (verified 2026-12-02)
+- [x] `apps/portal`, `apps/hub`, `apps/vault` Nuxt 4 apps (verified 2026-12-02: nuxt.config/package.json present; extend shared layer)
+- [x] `packages/shared` Nuxt layer (tokens, fonts, Supabase client, shared utils/composables) (verified 2026-12-02)
+- [x] Tailwind + design tokens (status colors, fonts, shared tokens.css; Tailwind via @nuxtjs/tailwindcss) (verified 2026-12-02)
+- [x] Supabase config (`supabase/config.toml`) (verified 2026-12-02)
+- [x] Base tsconfig / lint / typecheck config (verified 2026-12-02: eslint flat config fixed for apps; `pnpm -r lint` 0 errors, `pnpm -r typecheck` PASS)
+- [x] `scripts/regression_local.sh` working and documented (verified 2026-12-02: PASS portal, 12 E2E green)
+- [x] `scripts/secret-scan.sh` working and documented (verified 2026-12-02: clean)
+- [x] `.env*.example` files present; no real secrets tracked (verified 2026-12-02: app .env.local.example present; secret-scan clean on tracked files)
 
 ## Phase 2 — Supabase Auth & RLS (REQ §10.2, SHR-3/4, SEC)
 

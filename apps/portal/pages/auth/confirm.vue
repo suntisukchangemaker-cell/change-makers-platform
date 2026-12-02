@@ -24,7 +24,7 @@ onMounted(async () => {
       return
     }
   } else if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as any })
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as 'email' | 'signup' | 'invite' | 'magiclink' | 'recovery' | 'email_change' })
     if (error) {
       console.error('OTP verify error:', error.message)
       await navigateTo('/login')

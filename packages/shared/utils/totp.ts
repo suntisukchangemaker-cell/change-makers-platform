@@ -27,8 +27,10 @@ export function base32Decode(input: string): Uint8Array {
 async function hmacSha1(key: Uint8Array, msg: Uint8Array): Promise<Uint8Array> {
   const subtle = globalThis.crypto?.subtle
   if (!subtle) throw new Error('Web Crypto not available')
-  const cryptoKey = await subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign'])
-  const sig = await subtle.sign('HMAC', cryptoKey, msg)
+  const k = new Uint8Array(key)
+  const m = new Uint8Array(msg)
+  const cryptoKey = await subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign'])
+  const sig = await subtle.sign('HMAC', cryptoKey, m)
   return new Uint8Array(sig)
 }
 

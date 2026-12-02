@@ -283,3 +283,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Rechecked Phase 0 items against DoD (docs/baseline verification, no code change).
 - Verified: REQUIREMENTS.md + FUNCTIONAL_REQUIREMENTS.md (FR/NFR/DM/SEC IDs), docs conventions present, legacy handling recorded in DECISIONS/LOG, jcode/provider tooling documented.
 - Updated `docs/PROGRESS.md` Phase 0 items to [x] with evidence.
+
+### 2026-12-02 — Phase 1 Monorepo Scaffold DoD recheck
+- Rechecked Phase 1 scaffold against DoD. Verified workspace/apps/shared/tokens/supabase config/tsconfig/scripts/env examples.
+- Fixes found during verification: shared `totp.ts` ArrayBuffer typing, eslint flat config for portal/hub/vault, portal redirectOptions type, portal lint/type fixes (turnstile/confirm/index/rls test typings).
+- Verification: `pnpm -r lint` (0 errors), `pnpm -r typecheck` PASS, `./scripts/regression_local.sh` PASS (portal, 12 E2E). Secret scan clean.
