@@ -152,3 +152,10 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `apps/hub/tests/unit/master-gate.test.ts` (vitest, psql against local Supabase) verifying member can read project/tasks/threads and non-member cannot (FR-DM-01, SEC-01).
 - Fixed RLS recursion in `project_members_select` by adding `public.is_project_member()` SECURITY DEFINER helper and updating policies in `supabase/migrations/20261202090316_phase3_projects_threads.sql`; applied same fix to remote.
 - Portal regression: 9 passed. Hub unit master-gate: 2 passed.
+
+### 2026-12-02 — Phase 4 increment: campaigns collection + capacityMode
+- Added migration `supabase/migrations/20261202100000_phase4_campaigns.sql` (FR-DM-01, W2-3, CAP): campaigns table with pricing_type, fee_amount, capacity_mode, max_participants, confirmed_count, active_hold_count + RLS.
+- Added `packages/shared/composables/useCampaigns.ts` and `apps/hub/pages/campaigns/index.vue` (list/create with capacityMode/pricing).
+- Updated `packages/shared/nuxt.config.ts` to exclude `/campaigns`.
+- Fixed phase 3 migration ordering (moved `is_project_member` after `project_members` table) so `supabase migration up` applies cleanly.
+- Hub campaigns E2E: 1 passed. Portal regression: 9 passed.

@@ -50,7 +50,7 @@ Last updated: 2026-12-02
 
 ## Phase 4 — Campaign CMS + Capacity (REQ §10.4, W2-3, CAP)
 
-- [ ] campaigns collection + capacityMode
+- [x] campaigns collection + capacityMode (migration 20261202100000, hub /campaigns, useCampaigns)
 - [ ] server transactions for confirmed_count/active_hold_count
 
 ## Phase 5 — Web 1 Registration + Payment (REQ §10.5, W1-3..8, PAY)

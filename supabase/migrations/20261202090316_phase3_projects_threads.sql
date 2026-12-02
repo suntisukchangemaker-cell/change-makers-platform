@@ -10,20 +10,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Helper: membership check (SECURITY DEFINER to avoid RLS recursion)
-CREATE OR REPLACE FUNCTION public.is_project_member(p_project_id uuid)
-RETURNS boolean
-LANGUAGE sql
-SECURITY DEFINER
-STABLE
-SET search_path = public
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.project_members
-    WHERE project_id = p_project_id AND user_id = auth.uid()
-  );
-$$;
-
 -- projects
 CREATE TABLE IF NOT EXISTS public.projects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -48,6 +34,20 @@ CREATE TABLE IF NOT EXISTS public.project_members (
   joined_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (project_id, user_id)
 );
+
+-- Helper: membership check (SECURITY DEFINER to avoid RLS recursion)
+CREATE OR REPLACE FUNCTION public.is_project_member(p_project_id uuid)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.project_members
+    WHERE project_id = p_project_id AND user_id = auth.uid()
+  );
+$$;
 
 -- tasks (FR-DM-01: tasks in project)
 CREATE TABLE IF NOT EXISTS public.tasks (
