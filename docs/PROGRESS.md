@@ -55,7 +55,7 @@ Last updated: 2026-12-02
 
 ## Phase 5 — Web 1 Registration + Payment (REQ §10.5, W1-3..8, PAY)
 
-- [ ] free event registration
+- [x] free event registration (registrations table + register_free_campaign RPC, migration 20261202103000)
 - [ ] 10-min QR payment intent + countdown
 - [ ] bank email → webhook → verified_auto
 - [ ] exception slip flow + staff approval

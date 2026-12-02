@@ -164,3 +164,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `supabase/migrations/20261202101500_phase4_campaign_count_tx.sql` with `adjust_campaign_counts(p_campaign_id, p_hold_delta, p_confirmed_delta)` (SECURITY DEFINER, FOR UPDATE, capacity/negative guards) (FR-DM-01, CAP).
 - Added `apps/hub/tests/unit/campaign-counts.test.ts` (2 passed) verifying atomic hold/confirm and capacity enforcement.
 - Applied function to remote Supabase. Portal regression: 9 passed.
+
+### 2026-12-02 — Phase 5 increment: free event registration
+- Added `supabase/migrations/20261202103000_phase5_registrations.sql` (FR-DM-01, FR-ARCH-02): registrations table (spec payment_channel/payment_status enums) + `register_free_campaign` SECURITY DEFINER atomic function (capacity check, not_required, confirmed_count increment).
+- Added `apps/hub/tests/unit/free-registration.test.ts` (2 passed): free registration confirmed and capacity rejection.
+- Applied to remote Supabase. Portal regression: 9 passed.
