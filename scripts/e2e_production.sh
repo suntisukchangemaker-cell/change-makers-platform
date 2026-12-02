@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run read-only Playwright smoke E2E against production URLs.
+# Run read-only Playwright E2E against production URLs.
 # Usage: ./scripts/e2e_production.sh [portal|hub|vault|all]
 set -euo pipefail
 
@@ -20,9 +20,9 @@ run_app() {
     hub) url="https://hub-change-makers.pages.dev" ;;
     vault) url="https://vault-change-makers.pages.dev" ;;
   esac
-  echo "=== E2E production smoke: $app ($url) ==="
+  echo "=== E2E production: $app ($url) ==="
   cd "$REPO_ROOT/apps/$app"
-  PLAYWRIGHT_BASE_URL="$url" npx playwright test tests/e2e/production-smoke.spec.ts
+  PLAYWRIGHT_BASE_URL="$url" npx playwright test tests/e2e/home.spec.ts
   echo "=== $app: PASS ==="
   cd "$REPO_ROOT"
 }
@@ -35,4 +35,4 @@ else
   run_app "$APP"
 fi
 
-echo "=== Production E2E smoke: PASS ==="
+echo "=== Production E2E: PASS ==="

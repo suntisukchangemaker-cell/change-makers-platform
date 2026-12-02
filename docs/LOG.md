@@ -29,7 +29,7 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Fixed regression script: port conflicts (changed to 54330/54331/54332), disabled analytics/inbucket.
 - Fixed build: moved tokens.css to packages/shared/assets/css, updated css path.
 - Fixed typecheck: added tsconfig.json, @types/node, vue-tsc.
-- Added smoke E2E tests for all apps.
+- Added home E2E tests for all apps.
 - Regression: PASSED (build + typecheck + E2E).
 - Created Pages projects: change-makers-portal, change-makers-hub, change-makers-vault
 - Account: Suntisuk.changemaker@gmail.com (78bd83d9d23ac92194ace8186a898b94)
@@ -86,7 +86,7 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Created apps/portal/tests/e2e/auth.spec.ts (9 tests: menu, dropdowns, login/signup pages, signin valid/invalid, signout, password validation).
 - Fixed login/signup forms: added id/for attributes for accessibility and Playwright getByLabel.
 - Fixed Supabase redirectOptions.exclude to include /signup and /signup/* (was redirecting to /login).
-- All 10 E2E tests pass (smoke + 9 auth).
+- All 10 E2E tests pass (home + 9 auth).
 
 ### 2026-12-01 — Modern Web Guidance audit + improvements
 - Ran legacy-scan on apps/: 2 findings (autofill-sign-in-form, autofill-sign-up-form).
@@ -252,8 +252,15 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Extended `apps/vault/tests/e2e/vault.spec.ts` (6 passed, file upload + commit button visible). Portal regression: 12 passed.
 - .kdbx binary parsing still pending.
 
-### 2026-12-02 — Production URLs, Playwright prod smoke E2E, post-deploy run
+### 2026-12-02 — Production URLs, Playwright production E2E, post-deploy run
 - Documented canonical production URLs in `docs/ENVIRONMENT.md` and `docs/PROGRESS.md` (Portal/Hub/Vault).
 - Updated Playwright configs (portal/hub/vault) to support `PLAYWRIGHT_BASE_URL` and disable webServer for prod runs.
-- Added read-only `production-smoke.spec.ts` per app and `scripts/e2e_production.sh`; wired post-deploy E2E in `scripts/deploy_production.sh`.
+- Added read-only `home.spec.ts` production E2E per app and `scripts/e2e_production.sh`; wired post-deploy E2E in `scripts/deploy_production.sh`.
 - Ran `./scripts/e2e_production.sh`: all 3 apps PASS against production. Portal regression: 13 passed.
+
+### 2026-12-02 — Remove smoke from E2E tests
+- Removed smoke-named/smoke-style E2E tests: deleted `apps/*/tests/e2e/smoke.spec.ts` and `apps/*/tests/e2e/production-smoke.spec.ts`.
+- Added real home E2E specs: `apps/*/tests/e2e/home.spec.ts` (content/heading/navigation assertions).
+- Updated `scripts/e2e_production.sh` and `scripts/deploy_production.sh` to run production home E2E (no smoke naming).
+- Scrubbed smoke references from `docs/ENVIRONMENT.md`, `docs/PROGRESS.md`, `docs/LOG.md`.
+- Verification: portal regression 12 passed; production E2E portal/hub/vault PASS.

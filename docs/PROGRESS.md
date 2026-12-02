@@ -87,7 +87,7 @@ Last updated: 2026-12-02
   - Hub: https://hub-change-makers.pages.dev
   - Vault: https://vault-change-makers.pages.dev
 - [x] Deploy script reads token from ~/.config/cloudflare/pages.env (no manual export needed)
-- [x] Production smoke E2E (Playwright) added; deploy script runs post-deploy E2E (`scripts/e2e_production.sh`)
+- [x] Production E2E (Playwright) added; deploy script runs post-deploy E2E (`scripts/e2e_production.sh`)
 - [ ] Set secrets (SUPABASE_SERVICE_ROLE_KEY, NUXT_TURNSTILE_SECRET_KEY) via wrangler
 - [x] Cloudflare Access removed (All Workers app deleted)
 - [ ] Custom domains (optional)
@@ -110,7 +110,7 @@ Last updated: 2026-12-02
 - [x] ./scripts/regression_local.sh: PASSED (portal, hub, vault)
 - [x] Build: SUCCESS (Nuxt cloudflare-pages)
 - [x] Typecheck: PASSED
-- [x] E2E: 1 smoke test passed (per app)
+- [x] E2E: 1 home E2E test passed (per app)
 - [x] Unit tests: passWithNoTests
 
 ## Regression Test Status (final)
@@ -119,6 +119,6 @@ Last updated: 2026-12-02
 - [x] Supabase local: running (port 54330/54331/54332, postgrest excluded)
 - [x] Build: SUCCESS (Nuxt cloudflare-pages)
 - [x] Typecheck: PASSED
-- [x] E2E: 1 smoke test passed
+- [x] E2E: 1 home E2E test passed
 - [x] Unit tests: passWithNoTests
 - [x] Deploy: SUCCESS (all 3 apps on Cloudflare Pages)

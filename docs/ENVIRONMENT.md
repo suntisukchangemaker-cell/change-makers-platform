@@ -16,7 +16,7 @@ Supabase (Postgres/Auth/Storage) + Nuxt 4 monorepo + Cloudflare Workers.
 | Supabase | Local `:54321` (demo keys) | staging Supabase project | production project (`yfirbvtbhddfdipnvpix`) |
 | Turnstile | test keys + local mock | testing keys | real keys |
 | Start/run | `pnpm dev:portal` + `supabase start` | deploy staging | deploy production |
-| E2E scope | full suite | `@staging` smoke | read-only smoke/prod E2E |
+| E2E scope | full suite | `@staging` subset | read-only production E2E |
 
 ## Production URLs
 
@@ -28,7 +28,7 @@ Supabase (Postgres/Auth/Storage) + Nuxt 4 monorepo + Cloudflare Workers.
 
 Deploy: `./scripts/deploy_production.sh [portal|hub|vault|all]`
 
-Post-deploy E2E (read-only smoke against production):
+Post-deploy E2E (read-only against production):
 ```bash
 ./scripts/e2e_production.sh
 ```

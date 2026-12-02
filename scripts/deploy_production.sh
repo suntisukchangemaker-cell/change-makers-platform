@@ -65,6 +65,6 @@ else
 fi
 
 echo "=== Deployments complete ==="
-echo "=== Running post-deploy production E2E smoke ==="
+echo "=== Running post-deploy production E2E ==="
 "$REPO_ROOT/scripts/e2e_production.sh" "$APP"
 echo "=== All deployments + production E2E complete ==="
