@@ -201,3 +201,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `apps/hub/tests/e2e/registrations.spec.ts` (1 passed).
 - Updated Supabase redirect excludes for `/registrations`.
 - Portal regression: 10 passed. Phase 5 exception slip flow + staff approval marked complete.
+
+### 2026-12-02 — Phase 6 increment: articles schema + hub CMS
+- Added `supabase/migrations/20261202120000_phase6_articles.sql` (FR-DM-01): articles table (news/project_recap, draft/published/archived) with RLS.
+- Added `packages/shared/composables/useArticles.ts` and `apps/hub/pages/articles/index.vue` (list/create).
+- Added `apps/hub/tests/e2e/articles.spec.ts` (1 passed). Updated redirect excludes.
+- Applied to remote Supabase. Portal regression: 10 passed. Portal feed wiring pending.
