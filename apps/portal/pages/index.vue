@@ -140,47 +140,26 @@
       </section>
 
       <!-- News -->
-      <section>
+      <section data-testid="articles-feed">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-2xl font-bold">ข่าวสารและความคืบหน้า</h2>
           <NuxtLink to="#" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">ดูข่าวสารทั้งหมด →</NuxtLink>
         </div>
         <div class="space-y-4">
-          <article class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row gap-4 p-4">
-            <img src="https://change-make.ai.studio/src/assets/images/recap_climate_summit_1796070077760.jpg" alt="สรุปผลเวทีสาธารณะ" class="w-full md:w-48 h-32 object-cover rounded-xl" />
+          <article
+            v-for="a in displayedArticles"
+            :key="a.id"
+            data-testid="article-card"
+            class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row gap-4 p-4"
+          >
+            <img :src="a.image" :alt="a.title" class="w-full md:w-48 h-32 object-cover rounded-xl" />
             <div class="flex-1 space-y-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-full">นโยบายสาธารณะ</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">· 2 ชม. ที่แล้ว</span>
+                <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-full">{{ a.badge }}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">· {{ a.time }}</span>
               </div>
-              <h3 class="text-lg font-bold">สรุปผลการยื่น 50,000 รายชื่อ เสนอร่าง พ.ร.บ. อากาศสะอาดเข้าสู่สภา</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-300">ผู้แทนเครือข่ายพลเมืองเข้ายื่นรายชื่อต่อประธานรัฐสภา ผลักดันกฎหมายควบคุมมลพิษข้ามแดนและฝุ่นพิษ PM2.5 อย่างเร่งด่วน</p>
-              <button type="button" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">อ่านต่อ →</button>
-            </div>
-          </article>
-
-          <article class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row gap-4 p-4">
-            <img src="https://change-make.ai.studio/src/assets/images/campaign_urban_forest_1796070060783.jpg" alt="โมเดลจัดการขยะชุมชน" class="w-full md:w-48 h-32 object-cover rounded-xl" />
-            <div class="flex-1 space-y-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-full">ความสำเร็จของชุมชน</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">· เมื่อวานนี้</span>
-              </div>
-              <h3 class="text-lg font-bold">โมเดลจัดการขยะชุมชนต้นแบบ ลดปริมาณขยะฝังกลบได้ถึง 65%</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-300">ชาวชุมชนริมทางรถไฟร่วมมือพัฒนาธนาคารขยะรีไซเคิล สร้างรายได้หมุนเวียนสู่กองทุนสวัสดิการชุมชน</p>
-              <button type="button" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">อ่านต่อ →</button>
-            </div>
-          </article>
-
-          <article class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row gap-4 p-4">
-            <img src="https://change-make.ai.studio/src/assets/images/campaign_digital_rights_1796070060755.jpg" alt="ฟีเจอร์ Citizen Voice" class="w-full md:w-48 h-32 object-cover rounded-xl" />
-            <div class="flex-1 space-y-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-full">เทคโนโลยีภาคประชาชน</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">· 3 วันที่แล้ว</span>
-              </div>
-              <h3 class="text-lg font-bold">เปิดตัวฟีเจอร์ใหม่ Citizen Voice: แจ้งปัญหาทางเท้าและไฟส่องสว่างแบบเรียลไทม์</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-300">ระบบเชื่อมต่อข้อมูลตรงสู่สำนักงานเขต พร้อมการติดตามสถานะการแก้ไขปัญหาแบบเปิดเผย (Open Data)</p>
+              <h3 class="text-lg font-bold">{{ a.title }}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300">{{ a.excerpt }}</p>
               <button type="button" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">อ่านต่อ →</button>
             </div>
           </article>
@@ -199,4 +178,39 @@ const expiresAt = computed(() => {
   const v = Array.isArray(q) ? q[0] : q
   return typeof v === 'string' && v ? v : ''
 })
+
+type FeedArticle = { id: string; title: string; excerpt: string; badge: string; time: string; image: string }
+const fallbackArticles: FeedArticle[] = [
+  { id: 'static-1', title: 'สรุปผลการยื่น 50,000 รายชื่อ เสนอร่าง พ.ร.บ. อากาศสะอาดเข้าสู่สภา', excerpt: 'ผู้แทนเครือข่ายพลเมืองเข้ายื่นรายชื่อต่อประธานรัฐสภา ผลักดันกฎหมายควบคุมมลพิษข้ามแดนและฝุ่นพิษ PM2.5 อย่างเร่งด่วน', badge: 'นโยบายสาธารณะ', time: '2 ชม. ที่แล้ว', image: 'https://change-make.ai.studio/src/assets/images/recap_climate_summit_1796070077760.jpg' },
+  { id: 'static-2', title: 'โมเดลจัดการขยะชุมชนต้นแบบ ลดปริมาณขยะฝังกลบได้ถึง 65%', excerpt: 'ชาวชุมชนริมทางรถไฟร่วมมือพัฒนาธนาคารขยะรีไซเคิล สร้างรายได้หมุนเวียนสู่กองทุนสวัสดิการชุมชน', badge: 'ความสำเร็จของชุมชน', time: 'เมื่อวานนี้', image: 'https://change-make.ai.studio/src/assets/images/campaign_urban_forest_1796070060783.jpg' },
+  { id: 'static-3', title: 'เปิดตัวฟีเจอร์ใหม่ Citizen Voice: แจ้งปัญหาทางเท้าและไฟส่องสว่างแบบเรียลไทม์', excerpt: 'ระบบเชื่อมต่อข้อมูลตรงสู่สำนักงานเขต พร้อมการติดตามสถานะการแก้ไขปัญหาแบบเปิดเผย (Open Data)', badge: 'เทคโนโลยีภาคประชาชน', time: '3 วันที่แล้ว', image: 'https://change-make.ai.studio/src/assets/images/campaign_digital_rights_1796070060755.jpg' },
+]
+
+const articles = ref<FeedArticle[]>([])
+const supabase = useSupabaseClient() as any
+
+onMounted(async () => {
+  try {
+    const { data } = await supabase
+      .from('articles')
+      .select('id,title,content,article_type,created_at')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false })
+      .limit(6)
+    if (Array.isArray(data) && data.length > 0) {
+      articles.value = data.map((a: any) => ({
+        id: a.id,
+        title: a.title,
+        excerpt: a.content || '',
+        badge: a.article_type === 'project_recap' ? 'สรุปโครงการ' : 'ข่าวสาร',
+        time: new Date(a.created_at).toLocaleDateString('th-TH'),
+        image: 'https://change-make.ai.studio/src/assets/images/recap_climate_summit_1796070077760.jpg',
+      }))
+    }
+  } catch {
+    // keep fallback
+  }
+})
+
+const displayedArticles = computed(() => (articles.value.length > 0 ? articles.value : fallbackArticles))
 </script>

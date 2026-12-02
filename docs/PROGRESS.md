@@ -63,7 +63,7 @@ Last updated: 2026-12-02
 
 ## Phase 6 — Web 1 Public Feed (REQ §10.6, W1-1/2)
 
-- [~] news + project_recap articles (articles table migration 20261202120000 + hub /articles CMS; portal feed wiring pending)
+- [x] news + project_recap articles (articles table migration 20261202120000 + hub /articles CMS + portal published feed wiring)
 - [x] campaign cards + seat indicators (portal spec-format seat/price display + anon read policies for published campaigns/articles)
 
 ## Phase 7 — Web 3 Vault (REQ §10.7, W3-1..5)
