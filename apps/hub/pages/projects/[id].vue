@@ -58,6 +58,46 @@
           </li>
         </ul>
       </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">กระทู้ (Threads)</h2>
+        </div>
+        <form class="grid gap-3 sm:grid-cols-[1fr_auto]" @submit.prevent="onCreateThread">
+          <label class="grid gap-1 text-sm">
+            <span>หัวข้อกระทู้</span>
+            <input
+              id="thread-title"
+              v-model="threadTitle"
+              type="text"
+              required
+              class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+              placeholder="เช่น อัปเดตความคืบหน้า"
+            />
+          </label>
+          <div class="flex items-end">
+            <button
+              type="submit"
+              :disabled="loading || !threadTitle.trim()"
+              class="w-full sm:w-auto px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium"
+            >
+              {{ loading ? 'กำลังสร้าง...' : 'สร้างกระทู้' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 font-semibold">รายการกระทู้</div>
+        <div v-if="threads.length === 0" class="p-4 text-sm text-slate-500">ยังไม่มีกระทู้</div>
+        <ul v-else class="divide-y divide-slate-200 dark:divide-slate-800">
+          <li v-for="th in threads" :key="th.id" class="p-4">
+            <div class="font-medium">{{ th.title }}</div>
+            <div v-if="th.content" class="text-sm text-slate-600 dark:text-slate-300">{{ th.content }}</div>
+            <div class="text-xs text-slate-500 mt-1">{{ new Date(th.created_at).toLocaleString('th-TH') }}</div>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 </template>
@@ -68,17 +108,20 @@ useDarkMode()
 const route = useRoute()
 const projectId = computed(() => String(route.params.id || ''))
 const user = useSupabaseUser()
-const { loading, error, clearError, fetchProject, fetchTasks, createTask } = useProjects()
+const { loading, error, clearError, fetchProject, fetchTasks, createTask, fetchThreads, createThread } = useProjects()
 
 const project = ref<Awaited<ReturnType<typeof fetchProject>>>(null)
 const tasks = ref<Awaited<ReturnType<typeof fetchTasks>>>([])
+const threads = ref<Awaited<ReturnType<typeof fetchThreads>>>([])
 const taskTitle = ref('')
+const threadTitle = ref('')
 
 async function load() {
   if (!projectId.value) return
-  if (!user.value) { project.value = null; tasks.value = []; return }
+  if (!user.value) { project.value = null; tasks.value = []; threads.value = []; return }
   project.value = await fetchProject(projectId.value)
   tasks.value = await fetchTasks(projectId.value)
+  threads.value = await fetchThreads(projectId.value)
 }
 
 async function onCreateTask() {
@@ -88,6 +131,16 @@ async function onCreateTask() {
   if (created) {
     taskTitle.value = ''
     tasks.value = await fetchTasks(projectId.value)
+  }
+}
+
+async function onCreateThread() {
+  clearError()
+  if (!projectId.value) return
+  const created = await createThread({ project_id: projectId.value, title: threadTitle.value.trim() })
+  if (created) {
+    threadTitle.value = ''
+    threads.value = await fetchThreads(projectId.value)
   }
 }
 

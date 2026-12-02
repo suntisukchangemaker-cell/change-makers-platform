@@ -1,4 +1,4 @@
-// Shared composable for Web 2 Projects/Tasks (Phase 3, FR-DM-01)
+// Shared composable for Web 2 Projects/Tasks/Threads (Phase 3, FR-DM-01)
 export interface Project {
   id: string
   name: string
@@ -18,6 +18,16 @@ export interface Task {
   assignee_id: string | null
   due_date: string | null
   created_by: string
+  created_at: string
+  updated_at: string
+}
+
+export interface Thread {
+  id: string
+  project_id: string | null
+  title: string
+  content: string | null
+  author_id: string
   created_at: string
   updated_at: string
 }
@@ -75,7 +85,6 @@ export const useProjects = () => {
         .select()
         .single()
       if (err) { error.value = err.message; return null }
-      // Add owner as project member (master gate)
       await supabase.from('project_members').insert({ project_id: data.id, user_id: u.id, role: 'owner' })
       return data as Project
     } catch (e: any) {
@@ -131,5 +140,50 @@ export const useProjects = () => {
     }
   }
 
-  return { loading, error, clearError, fetchProjects, fetchProject, createProject, fetchTasks, createTask }
+  const fetchThreads = async (projectId: string): Promise<Thread[]> => {
+    loading.value = true
+    error.value = null
+    try {
+      const { data, error: err } = await supabase
+        .from('threads')
+        .select('*')
+        .eq('project_id', projectId)
+        .order('created_at', { ascending: false })
+      if (err) { error.value = err.message; return [] }
+      return (data || []) as Thread[]
+    } catch (e: any) {
+      error.value = e?.message || 'Failed to fetch threads'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const createThread = async (params: { project_id: string; title: string; content?: string }): Promise<Thread | null> => {
+    loading.value = true
+    error.value = null
+    try {
+      const u = user.value
+      if (!u) { error.value = 'Not authenticated'; return null }
+      const { data, error: err } = await supabase
+        .from('threads')
+        .insert({
+          project_id: params.project_id,
+          title: params.title,
+          content: params.content || null,
+          author_id: u.id,
+        })
+        .select()
+        .single()
+      if (err) { error.value = err.message; return null }
+      return data as Thread
+    } catch (e: any) {
+      error.value = e?.message || 'Failed to create thread'
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  return { loading, error, clearError, fetchProjects, fetchProject, createProject, fetchTasks, createTask, fetchThreads, createThread }
 }

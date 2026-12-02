@@ -142,3 +142,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Extended `packages/shared/composables/useProjects.ts` with Task type, fetchProject, fetchTasks, createTask (FR-DM-01).
 - Added `apps/hub/pages/projects/[id].vue` with project detail and tasks list/create UI; linked project names from `/projects`.
 - Added `apps/hub/tests/e2e/project-tasks.spec.ts` (1 passed). Hub project tests: 2 passed. Portal regression: 9 passed.
+
+### 2026-12-02 — Phase 3 increment: threads UI
+- Extended `packages/shared/composables/useProjects.ts` with Thread type, fetchThreads, createThread (FR-DM-01).
+- Added threads section to `apps/hub/pages/projects/[id].vue` (list/create).
+- Added `apps/hub/tests/e2e/project-threads.spec.ts` (1 passed). Hub project E2E: 3 passed. Portal regression: 9 passed.

@@ -45,7 +45,7 @@ Last updated: 2026-12-02
 ## Phase 3 — Web 2 Projects/Tasks/Threads (REQ §10.3, W2-1/2)
 
 - [x] DB schema + RLS (Master Gate): projects, project_members, tasks, threads, thread_comments (migration 20261202090316)
-- [~] Projects/Tasks UI: list/create projects, project detail with tasks list/create (hub /projects, /projects/[id], useProjects) — threads UI pending
+- [x] Projects/Tasks/Threads UI: list/create projects, project detail with tasks+threads list/create (hub /projects, /projects/[id], useProjects)
 - [ ] Master Gate enforcement verified via tests
 
 ## Phase 4 — Campaign CMS + Capacity (REQ §10.4, W2-3, CAP)
