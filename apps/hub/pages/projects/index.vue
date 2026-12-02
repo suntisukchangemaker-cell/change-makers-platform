@@ -54,7 +54,7 @@
         <ul v-else class="divide-y divide-slate-200 dark:divide-slate-800">
           <li v-for="p in projects" :key="p.id" class="p-4 flex items-start justify-between gap-4">
             <div>
-              <div class="font-medium">{{ p.name }}</div>
+              <NuxtLink :to="`/projects/${p.id}`" class="font-medium hover:underline text-blue-700 dark:text-blue-400">{{ p.name }}</NuxtLink>
               <div v-if="p.description" class="text-sm text-slate-600 dark:text-slate-300">{{ p.description }}</div>
               <div class="text-xs text-slate-500 mt-1">สถานะ: {{ p.status }} · {{ new Date(p.created_at).toLocaleString('th-TH') }}</div>
             </div>

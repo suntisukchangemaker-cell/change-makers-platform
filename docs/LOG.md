@@ -137,3 +137,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added hub page `apps/hub/pages/projects/index.vue` with list/create UI; added `apps/hub/tests/e2e/projects.spec.ts`.
 - Updated `packages/shared/nuxt.config.ts` to exclude `/projects` from Supabase auth redirect.
 - Regression (portal): 9 passed. Hub build: PASS. Hub projects E2E: 1 passed.
+
+### 2026-12-02 — Phase 3 increment: project detail + tasks UI
+- Extended `packages/shared/composables/useProjects.ts` with Task type, fetchProject, fetchTasks, createTask (FR-DM-01).
+- Added `apps/hub/pages/projects/[id].vue` with project detail and tasks list/create UI; linked project names from `/projects`.
+- Added `apps/hub/tests/e2e/project-tasks.spec.ts` (1 passed). Hub project tests: 2 passed. Portal regression: 9 passed.
