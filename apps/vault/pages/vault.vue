@@ -77,6 +77,19 @@
         </div>
       </div>
 
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+        <h2 class="font-semibold">TOTP (รหัสผ่านครั้งเดียว)</h2>
+        <label class="grid gap-1 text-sm">
+          <span>Secret (รหัสลับ Base32)</span>
+          <input id="totp-secret" v-model="totpSecret" type="text" placeholder="JBSWY3DPEHPK3PXP"
+            class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono" />
+        </label>
+        <div class="flex items-center gap-4">
+          <div class="text-2xl font-mono font-bold tracking-widest">{{ totpCode || '------' }}</div>
+          <div class="text-sm text-slate-500" v-if="totpCode">{{ totpSecondsLeft }}s</div>
+        </div>
+      </div>
+
       <p v-if="error" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
       <p v-if="!user" class="text-sm text-amber-600 dark:text-amber-400">เข้าสู่ระบบเพื่อจัดการ vault</p>
     </div>
@@ -85,6 +98,7 @@
 
 <script setup lang="ts">
 import { generatePassword } from '../../../packages/shared/utils/password-generator'
+import { generateTotp, totpRemainingSeconds } from '../../../packages/shared/utils/totp'
 
 useDarkMode()
 
@@ -138,6 +152,30 @@ async function onCopyPassword() {
   if (!generatedPassword.value) return
   try { await navigator.clipboard.writeText(generatedPassword.value) } catch { /* ignore */ }
 }
+
+const totpSecret = ref('')
+const totpCode = ref('')
+const totpSecondsLeft = ref(30)
+let totpTimer: ReturnType<typeof setInterval> | null = null
+
+async function refreshTotp() {
+  const sec = totpSecret.value.trim()
+  if (!sec) { totpCode.value = ''; totpSecondsLeft.value = 30; return }
+  try {
+    totpCode.value = await generateTotp(sec)
+    totpSecondsLeft.value = totpRemainingSeconds()
+  } catch {
+    totpCode.value = 'INVALID'
+    totpSecondsLeft.value = totpRemainingSeconds()
+  }
+}
+
+watch(totpSecret, () => { refreshTotp() })
+onMounted(() => {
+  refreshTotp()
+  totpTimer = setInterval(refreshTotp, 1000)
+})
+onUnmounted(() => { if (totpTimer) clearInterval(totpTimer) })
 
 watch(user, () => { loadFolders() }, { immediate: true })
 </script>

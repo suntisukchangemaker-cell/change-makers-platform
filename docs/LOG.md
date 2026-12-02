@@ -229,3 +229,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added generator UI to `apps/vault/pages/vault.vue` (generate/copy).
 - Tests: `apps/vault/tests/unit/password-generator.test.ts` (2 passed), `apps/vault/tests/e2e/vault.spec.ts` (2 passed). Portal regression: 12 passed.
 - TOTP still pending.
+
+### 2026-12-02 — Phase 7 increment: vault TOTP
+- Added `packages/shared/utils/totp.ts` (base32 decode, HMAC-SHA1 via Web Crypto, RFC6238 TOTP, remaining seconds).
+- Added TOTP card to `apps/vault/pages/vault.vue` (secret input, live code/timer).
+- Tests: `apps/vault/tests/unit/totp.test.ts` (2 passed, RFC6238 vectors), `apps/vault/tests/e2e/vault.spec.ts` (3 passed). Portal regression: 12 passed.
