@@ -57,7 +57,7 @@ Last updated: 2026-12-02
 
 - [x] free event registration (registrations table + register_free_campaign RPC, migration 20261202103000)
 - [x] 10-min QR payment intent + countdown (backend RPC/migration 20261202104500 + PaymentCountdown UI + portal E2E)
-- [ ] bank email → webhook → verified_auto
+- [x] bank email → webhook → verified_auto (verify_payment_intent RPC, migration 20261202110000; edge function deployed, secrets user-managed)
 - [ ] exception slip flow + staff approval
 - [ ] capacity hold expiry (pg_cron)
 
