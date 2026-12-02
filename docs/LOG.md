@@ -130,3 +130,10 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Applied Stitch design improvements to portal: category filter chips (สิ่งแวดล้อม, สิทธิมนุษยชน, การศึกษา, สุขภาพ), richer campaign cards (applicant count with icon, status badges), news cards with time-ago labels and horizontal layout.
 - Stitch suggestions pending: campaign detail page, auth modal/screen, horizontal carousel.
 - Regression 9 passed. Deployed to production.
+
+### 2026-12-02 — Phase 3 increment: projects schema + basic hub projects UI
+- Added migration `supabase/migrations/20261202090316_phase3_projects_threads.sql` (FR-DM-01, W2-1/2): projects, project_members, tasks, threads, thread_comments tables + RLS Master Gate policies + indexes.
+- Added `packages/shared/composables/useProjects.ts` (fetch/create projects).
+- Added hub page `apps/hub/pages/projects/index.vue` with list/create UI; added `apps/hub/tests/e2e/projects.spec.ts`.
+- Updated `packages/shared/nuxt.config.ts` to exclude `/projects` from Supabase auth redirect.
+- Regression (portal): 9 passed. Hub build: PASS. Hub projects E2E: 1 passed.

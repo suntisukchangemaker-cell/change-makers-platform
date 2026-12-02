@@ -2,7 +2,7 @@
 
 Mapped to `REQUIREMENTS.md` §10 implementation order and §3/§4 requirements.
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Status Legend
 
@@ -44,8 +44,9 @@ Last updated: 2026-12-01
 
 ## Phase 3 — Web 2 Projects/Tasks/Threads (REQ §10.3, W2-1/2)
 
-- [ ] projects, project_members, project_tasks, threads, thread_comments
-- [ ] Master Gate enforcement
+- [x] DB schema + RLS (Master Gate): projects, project_members, tasks, threads, thread_comments (migration 20261202090316)
+- [~] Projects UI: list/create page + useProjects composable (hub /projects) — tasks/threads UI pending
+- [ ] Master Gate enforcement verified via tests
 
 ## Phase 4 — Campaign CMS + Capacity (REQ §10.4, W2-3, CAP)
 
