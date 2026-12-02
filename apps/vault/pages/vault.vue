@@ -62,6 +62,32 @@
       </div>
 
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+        <h2 class="font-semibold">สิทธิ์การเข้าถึง (Permissions)</h2>
+        <p v-if="!selectedFolderId" class="text-sm text-slate-500">เลือกโฟลเดอร์เพื่อจัดการสิทธิ์</p>
+        <form class="flex flex-wrap gap-2" @submit.prevent="onAddPermission">
+          <label class="sr-only" for="perm-user">User ID</label>
+          <input id="perm-user" v-model="permUserId" type="text" required placeholder="User ID"
+            class="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
+          <label class="sr-only" for="perm-role">Role</label>
+          <select id="perm-role" v-model="permRole" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+            <option value="read">Read</option>
+            <option value="update">Update</option>
+            <option value="owner">Owner</option>
+          </select>
+          <button type="submit" :disabled="loading || !permUserId.trim() || !selectedFolderId" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium">เพิ่มสิทธิ์ (Share)</button>
+        </form>
+        <template v-if="selectedFolderId">
+          <div v-if="folderPermissions.length === 0" class="text-sm text-slate-500">ยังไม่มีสิทธิ์เพิ่มเติม</div>
+          <ul v-else class="divide-y divide-slate-200 dark:divide-slate-800">
+            <li v-for="p in folderPermissions" :key="p.id" class="py-2 text-sm flex justify-between gap-2">
+              <span class="font-mono text-xs break-all">{{ p.user_id || p.group_id }}</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">{{ p.role }}</span>
+            </li>
+          </ul>
+        </template>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
         <h2 class="font-semibold">ตัวสร้างรหัสผ่าน (Password Generator)</h2>
         <div class="flex flex-wrap gap-3 text-sm">
           <label class="inline-flex items-center gap-2"><input v-model="pwOpts.upper" type="checkbox" /> A-Z</label>
@@ -103,13 +129,16 @@ import { generateTotp, totpRemainingSeconds } from '../../../packages/shared/uti
 useDarkMode()
 
 const user = useSupabaseUser()
-const { loading, error, clearError, fetchFolders, createFolder, fetchItems, createItem } = useVault()
+const { loading, error, clearError, fetchFolders, createFolder, fetchItems, createItem, fetchFolderPermissions, addFolderPermission } = useVault()
 
 const folders = ref<Awaited<ReturnType<typeof fetchFolders>>>([])
 const items = ref<Awaited<ReturnType<typeof fetchItems>>>([])
 const folderName = ref('')
 const itemTitle = ref('')
 const selectedFolderId = ref<string | null>(null)
+const folderPermissions = ref<Awaited<ReturnType<typeof fetchFolderPermissions>>>([])
+const permUserId = ref('')
+const permRole = ref<'read' | 'update' | 'owner'>('read')
 
 async function loadFolders() {
   if (!user.value) { folders.value = []; return }
@@ -119,6 +148,7 @@ async function loadFolders() {
 async function selectFolder(id: string) {
   selectedFolderId.value = id
   items.value = await fetchItems(id)
+  folderPermissions.value = await fetchFolderPermissions(id)
 }
 
 async function onCreateFolder() {
@@ -138,6 +168,16 @@ async function onCreateItem() {
   if (created) {
     itemTitle.value = ''
     items.value = await fetchItems(selectedFolderId.value)
+  }
+}
+
+async function onAddPermission() {
+  if (!selectedFolderId.value) return
+  clearError()
+  const ok = await addFolderPermission(selectedFolderId.value, permUserId.value.trim(), permRole.value)
+  if (ok) {
+    permUserId.value = ''
+    folderPermissions.value = await fetchFolderPermissions(selectedFolderId.value)
   }
 }
 

@@ -19,4 +19,10 @@ test.describe('Vault (Phase 7)', () => {
     await expect(page.getByRole('heading', { name: /TOTP/i })).toBeVisible()
     await expect(page.getByLabel(/secret|รหัสลับ/i)).toBeVisible()
   })
+
+  test('vault page shows folder permissions controls', async ({ page }) => {
+    await page.goto('/vault')
+    await expect(page.getByRole('heading', { name: /สิทธิ์|permissions/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /เพิ่มสิทธิ์|add permission|share/i })).toBeVisible()
+  })
 })

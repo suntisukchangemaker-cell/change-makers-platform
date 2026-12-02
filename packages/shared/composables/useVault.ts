@@ -119,5 +119,20 @@ export const useVault = () => {
     return (data || []) as VaultFolderPermission[]
   }
 
-  return { loading, error, clearError, fetchFolders, createFolder, fetchItems, createItem, fetchFolderPermissions }
+  const addFolderPermission = async (folderId: string, targetUserId: string, role: 'read' | 'update' | 'owner'): Promise<boolean> => {
+    loading.value = true
+    error.value = null
+    try {
+      const { error: err } = await supabase
+        .from('vault_folder_permissions')
+        .upsert({ folder_id: folderId, user_id: targetUserId, role }, { onConflict: 'folder_id,user_id' })
+      if (err) { error.value = err.message; return false }
+      return true
+    } catch (e: any) {
+      error.value = e?.message || 'Failed to add permission'
+      return false
+    } finally { loading.value = false }
+  }
+
+  return { loading, error, clearError, fetchFolders, createFolder, fetchItems, createItem, fetchFolderPermissions, addFolderPermission }
 }

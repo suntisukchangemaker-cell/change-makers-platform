@@ -68,7 +68,7 @@ Last updated: 2026-12-02
 
 ## Phase 7 — Web 3 Vault (REQ §10.7, W3-1..5)
 
-- [~] folders, items, permissions (Read/Update/Owner) (schema+RLS migration 20261202123000, useVault composable, vault /vault page; share UI pending)
+- [x] folders, items, permissions (Read/Update/Owner) (schema+RLS migration 20261202123000, useVault composable, vault /vault page, folder permission share UI)
 - [x] password generator, TOTP (password generator + TOTP util/UI in vault)
 - [x] audit log (immutable) (vault_audit_logs table + immutability triggers, migration 20261202123000)
 

@@ -234,3 +234,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `packages/shared/utils/totp.ts` (base32 decode, HMAC-SHA1 via Web Crypto, RFC6238 TOTP, remaining seconds).
 - Added TOTP card to `apps/vault/pages/vault.vue` (secret input, live code/timer).
 - Tests: `apps/vault/tests/unit/totp.test.ts` (2 passed, RFC6238 vectors), `apps/vault/tests/e2e/vault.spec.ts` (3 passed). Portal regression: 12 passed.
+
+### 2026-12-02 — Phase 7 increment: vault folder permission/share UI
+- Added `addFolderPermission` to `packages/shared/composables/useVault.ts` (upsert by folder_id,user_id).
+- Added permissions/share card to `apps/vault/pages/vault.vue` (user ID + read/update/owner role, list permissions).
+- Extended `apps/vault/tests/e2e/vault.spec.ts` (4 passed). Portal regression: 12 passed.
+- Phase 7 folder/item/permission checkbox complete.
