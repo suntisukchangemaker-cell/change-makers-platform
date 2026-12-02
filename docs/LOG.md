@@ -264,3 +264,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Updated `scripts/e2e_production.sh` and `scripts/deploy_production.sh` to run production home E2E (no smoke naming).
 - Scrubbed smoke references from `docs/ENVIRONMENT.md`, `docs/PROGRESS.md`, `docs/LOG.md`.
 - Verification: portal regression 12 passed; production E2E portal/hub/vault PASS.
+
+### 2026-12-02 — Phase 8 increment: KeePass XML export (W3-7)
+- Added `exportKeePassXml` serializer in `packages/shared/utils/keepass-xml.ts` and export button/download in `apps/vault/pages/vault.vue`.
+- Test-first: `apps/vault/tests/unit/keepass-xml.test.ts` (+1, 2 passed), `apps/vault/tests/e2e/vault.spec.ts` (+1, 7 passed).
+- Verification: portal regression 12 passed. Secret scan clean.
+- Remaining: .kdbx binary import/export still pending.

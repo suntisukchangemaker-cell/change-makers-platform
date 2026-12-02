@@ -116,3 +116,28 @@ export function parseKeePassXml(xml: string): KeePassPreview {
   }
   return { groups }
 }
+
+function escXml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}
+
+function entryToXml(entry: KeePassEntry): string {
+  const kv = (k: string, v: string) => `<String><Key>${escXml(k)}</Key><Value>${escXml(v)}</Value></String>`
+  return `<Entry>${kv('Title', entry.title)}${kv('UserName', entry.username)}${kv('Password', entry.password)}${kv('URL', entry.url)}</Entry>`
+}
+
+function groupToXml(group: KeePassGroup): string {
+  const entries = group.entries.map(entryToXml).join('')
+  const children = group.groups.map(groupToXml).join('')
+  return `<Group><Name>${escXml(group.name)}</Name>${entries}${children}</Group>`
+}
+
+export function exportKeePassXml(groups: KeePassGroup[]): string {
+  const inner = groups.map(groupToXml).join('')
+  return `<?xml version="1.0" encoding="utf-8"?><KeePassFile><Root><Group><Name>Root</Name>${inner}</Group></Root></KeePassFile>`
+}

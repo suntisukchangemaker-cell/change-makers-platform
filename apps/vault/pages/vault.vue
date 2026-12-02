@@ -88,7 +88,10 @@
       </div>
 
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
-        <h2 class="font-semibold">นำเข้า KeePass (Import)</h2>
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-semibold">นำเข้า / ส่งออก KeePass</h2>
+          <button type="button" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium" @click="onExportXml">ส่งออก KeePass XML (Export XML)</button>
+        </div>
         <p class="text-sm text-slate-600 dark:text-slate-300">รองรับไฟล์ KeePass .xml (preview mapping) และ .kdbx (เร็วๆ นี้)</p>
         <input type="file" accept=".xml,.kdbx" class="block text-sm" @change="onKeePassFile" />
         <div v-if="importPreview" class="space-y-2">
@@ -143,7 +146,7 @@
 <script setup lang="ts">
 import { generatePassword } from '../../../packages/shared/utils/password-generator'
 import { generateTotp, totpRemainingSeconds } from '../../../packages/shared/utils/totp'
-import { parseKeePassXml, type KeePassPreview } from '../../../packages/shared/utils/keepass-xml'
+import { parseKeePassXml, exportKeePassXml, type KeePassPreview } from '../../../packages/shared/utils/keepass-xml'
 
 useDarkMode()
 
@@ -241,6 +244,31 @@ async function onCommitImport() {
   }
   importSuccess.value = `นำเข้าสำเร็จ: ${foldersCreated} โฟลเดอร์, ${itemsCreated} รายการ`
   await loadFolders()
+}
+
+async function onExportXml() {
+  const groups = [] as { name: string; entries: { title: string; username: string; password: string; url: string }[]; groups: any[] }[]
+  for (const folder of folders.value) {
+    const folderItems = await fetchItems(folder.id)
+    const entries = folderItems.map((it) => {
+      let payload: any = {}
+      try { payload = it.encrypted_payload ? JSON.parse(it.encrypted_payload) : {} } catch { payload = {} }
+      return {
+        title: it.title || '',
+        username: String(payload.username || ''),
+        password: String(payload.password || ''),
+        url: String(payload.url || ''),
+      }
+    })
+    groups.push({ name: folder.name, entries, groups: [] })
+  }
+  const xml = exportKeePassXml(groups)
+  const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'change-makers-vault.xml'
+  a.click()
+  URL.revokeObjectURL(a.href)
 }
 
 const generatedPassword = ref('')

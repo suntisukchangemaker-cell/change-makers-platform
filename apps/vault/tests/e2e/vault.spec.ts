@@ -39,4 +39,13 @@ test.describe('Vault (Phase 7)', () => {
     await expect(page.getByText('Team')).toBeVisible()
     await expect(page.getByRole('button', { name: /นำเข้าเข้าคลัง|commit import/i })).toBeVisible()
   })
+
+  test('vault page exports KeePass XML', async ({ page }) => {
+    await page.goto('/vault')
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /ส่งออก KeePass XML|export.*xml/i }).click(),
+    ])
+    expect(download.suggestedFilename()).toMatch(/\.xml$/i)
+  })
 })
