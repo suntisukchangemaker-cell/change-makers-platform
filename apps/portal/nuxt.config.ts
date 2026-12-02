@@ -8,4 +8,9 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'cloudflare-pages',
   },
+  supabase: {
+    redirectOptions: {
+      exclude: ['/', '/login', '/signup', '/signup/*', '/auth/*', '/projects', '/projects/*', '/campaigns', '/campaigns/*', '/campaigns/**'],
+    },
+  },
 })

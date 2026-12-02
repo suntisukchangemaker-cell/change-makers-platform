@@ -174,3 +174,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `supabase/migrations/20261202104500_phase5_payment_intents.sql` (FR-DM-01, FR-ARCH-02): payment_intents table + `create_payment_intent` SECURITY DEFINER RPC (10-min expiry, awaiting_qr registration, hold increment).
 - Added `apps/hub/tests/unit/payment-intent.test.ts` (1 passed): intent created with ~10min expiry, awaiting_qr/qr_webhook, hold incremented.
 - Applied to remote Supabase. Portal regression: 9 passed. Countdown UI still pending.
+
+### 2026-12-02 — Phase 5 increment: payment countdown UI
+- Added `packages/shared/utils/countdown.ts` and `packages/shared/components/PaymentCountdown.vue` (mm:ss, 1s tick, tabular-nums).
+- Added portal countdown display on `apps/portal/pages/index.vue` (expiresAt query) and `apps/portal/pages/campaigns/[id].vue`; added portal supabase exclude override.
+- Added tests: `apps/portal/tests/unit/countdown.test.ts` (1 passed), `apps/portal/tests/e2e/payment-countdown.spec.ts` (1 passed).
+- Portal regression: 10 passed (including new E2E). Secret scan clean.
