@@ -59,7 +59,7 @@ Last updated: 2026-12-02
 - [x] 10-min QR payment intent + countdown (backend RPC/migration 20261202104500 + PaymentCountdown UI + portal E2E)
 - [x] bank email → webhook → verified_auto (verify_payment_intent RPC, migration 20261202110000; edge function deployed, secrets user-managed)
 - [ ] exception slip flow + staff approval
-- [ ] capacity hold expiry (pg_cron)
+- [x] capacity hold expiry (pg_cron) (expire_stale_payment_intents function + best-effort cron schedule, migration 20261202111500)
 
 ## Phase 6 — Web 1 Public Feed (REQ §10.6, W1-1/2)
 

@@ -185,3 +185,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `supabase/migrations/20261202110000_phase5_webhook_verified_auto.sql` (FR-ARCH-02, FR-DM-01): `verify_payment_intent` SECURITY DEFINER RPC (match intent, mark verified_auto, hold->confirmed count update).
 - Added `apps/hub/tests/unit/webhook-verified-auto.test.ts` (1 passed).
 - Applied to remote Supabase. Portal regression: 10 passed. Edge function secrets remain user-managed.
+
+### 2026-12-02 — Phase 5 increment: capacity hold expiry
+- Added `supabase/migrations/20261202111500_phase5_hold_expiry.sql` (FR-ARCH-02, FR-DEC-07): `expire_stale_payment_intents()` SECURITY DEFINER function (expires stale awaiting_payment intents, releases holds, marks registrations expired) + best-effort pg_cron schedule.
+- Added `apps/hub/tests/unit/capacity-hold-expiry.test.ts` (1 passed).
+- Applied to remote Supabase. Portal regression: 10 passed (first run had transient E2E flake, rerun green).
