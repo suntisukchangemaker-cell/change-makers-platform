@@ -7,4 +7,10 @@ test.describe('Vault (Phase 7)', () => {
     await expect(page.getByLabel(/ชื่อโฟลเดอร์|folder name/i)).toBeVisible()
     await expect(page.getByRole('button', { name: /สร้างโฟลเดอร์|create folder/i })).toBeVisible()
   })
+
+  test('vault page shows password generator', async ({ page }) => {
+    await page.goto('/vault')
+    await expect(page.getByRole('heading', { name: /ตัวสร้างรหัสผ่าน|password generator/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /สร้างรหัสผ่าน|generate password/i })).toBeVisible()
+  })
 })

@@ -61,6 +61,22 @@
         </div>
       </div>
 
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+        <h2 class="font-semibold">ตัวสร้างรหัสผ่าน (Password Generator)</h2>
+        <div class="flex flex-wrap gap-3 text-sm">
+          <label class="inline-flex items-center gap-2"><input v-model="pwOpts.upper" type="checkbox" /> A-Z</label>
+          <label class="inline-flex items-center gap-2"><input v-model="pwOpts.lower" type="checkbox" /> a-z</label>
+          <label class="inline-flex items-center gap-2"><input v-model="pwOpts.digits" type="checkbox" /> 0-9</label>
+          <label class="inline-flex items-center gap-2"><input v-model="pwOpts.symbols" type="checkbox" /> !@#</label>
+          <label class="inline-flex items-center gap-2">ความยาว <input v-model.number="pwOpts.length" type="number" min="8" max="64" class="w-20 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" /></label>
+        </div>
+        <div class="flex gap-2">
+          <input :value="generatedPassword" readonly class="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-sm" placeholder="กดสร้างรหัสผ่าน" />
+          <button type="button" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium" @click="onGeneratePassword">สร้างรหัสผ่าน</button>
+          <button type="button" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-medium" @click="onCopyPassword">คัดลอก</button>
+        </div>
+      </div>
+
       <p v-if="error" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
       <p v-if="!user" class="text-sm text-amber-600 dark:text-amber-400">เข้าสู่ระบบเพื่อจัดการ vault</p>
     </div>
@@ -68,6 +84,8 @@
 </template>
 
 <script setup lang="ts">
+import { generatePassword } from '../../../packages/shared/utils/password-generator'
+
 useDarkMode()
 
 const user = useSupabaseUser()
@@ -107,6 +125,18 @@ async function onCreateItem() {
     itemTitle.value = ''
     items.value = await fetchItems(selectedFolderId.value)
   }
+}
+
+const generatedPassword = ref('')
+const pwOpts = reactive({ length: 20, upper: true, lower: true, digits: true, symbols: true })
+
+function onGeneratePassword() {
+  generatedPassword.value = generatePassword({ ...pwOpts })
+}
+
+async function onCopyPassword() {
+  if (!generatedPassword.value) return
+  try { await navigator.clipboard.writeText(generatedPassword.value) } catch { /* ignore */ }
 }
 
 watch(user, () => { loadFolders() }, { immediate: true })

@@ -223,3 +223,9 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Added `packages/shared/composables/useVault.ts` and `apps/vault/pages/vault.vue` (folder/item list+create, audit log insert on item create).
 - Added `apps/vault/tests/unit/vault-schema.test.ts` (1 passed) and `apps/vault/tests/e2e/vault.spec.ts` (1 passed). Updated redirect excludes.
 - Applied migration to remote Supabase. Portal regression: 12 passed. Share/permission UI still pending.
+
+### 2026-12-02 — Phase 7 increment: vault password generator
+- Added `packages/shared/utils/password-generator.ts` with secure random generation (length/classes, shuffle).
+- Added generator UI to `apps/vault/pages/vault.vue` (generate/copy).
+- Tests: `apps/vault/tests/unit/password-generator.test.ts` (2 passed), `apps/vault/tests/e2e/vault.spec.ts` (2 passed). Portal regression: 12 passed.
+- TOTP still pending.
