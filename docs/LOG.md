@@ -159,3 +159,8 @@ Chronological log of jcode invocations orchestrated by OpenCode.
 - Updated `packages/shared/nuxt.config.ts` to exclude `/campaigns`.
 - Fixed phase 3 migration ordering (moved `is_project_member` after `project_members` table) so `supabase migration up` applies cleanly.
 - Hub campaigns E2E: 1 passed. Portal regression: 9 passed.
+
+### 2026-12-02 — Phase 4 increment: campaign count server transactions
+- Added `supabase/migrations/20261202101500_phase4_campaign_count_tx.sql` with `adjust_campaign_counts(p_campaign_id, p_hold_delta, p_confirmed_delta)` (SECURITY DEFINER, FOR UPDATE, capacity/negative guards) (FR-DM-01, CAP).
+- Added `apps/hub/tests/unit/campaign-counts.test.ts` (2 passed) verifying atomic hold/confirm and capacity enforcement.
+- Applied function to remote Supabase. Portal regression: 9 passed.
